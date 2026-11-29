@@ -34,7 +34,7 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{figures/03/3-1_detail.pdf}
+    \includegraphics[width=\linewidth]{figures/03/3-1_detail.png}
     \caption{大会作成・編集画面イメージ}
     \label{fig:tournament_edit_ui}
 \end{figure}
@@ -55,7 +55,7 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{figures/03/3-1_edit.pdf}
+    \includegraphics[width=\linewidth]{figures/03/3-1_edit.png}
     \caption{大会検索・一覧画面イメージ}
     \label{fig:tournament_search_ui}
 \end{figure}
@@ -80,7 +80,7 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{figures/03/3-1_search.pdf}
+    \includegraphics[width=\linewidth]{figures/03/3-1_search.png}
     \caption{大会進行情報画面イメージ}
     \label{fig:tournament_detail_ui}
 \end{figure}
@@ -105,7 +105,7 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{figures/03/3-2_entry.pdf}
+    \includegraphics[width=\linewidth]{figures/03/3-2_entry.png}
     \caption{競技者アカウント登録画面イメージ}
     \label{fig:player_register_ui}
 \end{figure}
@@ -126,7 +126,7 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{figures/03/3-2_register.pdf}
+    \includegraphics[width=\linewidth]{figures/03/3-2_register.png}
     \caption{大会参加登録画面イメージ}
     \label{fig:tournament_entry_ui}
 \end{figure}
@@ -142,14 +142,14 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{figures/03/競技者管理2.drawio.pdf}
+    \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{figures/03/3.2_(c).pdf}
     \caption{競技者管理・受付機能}
     \label{fig:player_manage_activity_ui}
 \end{figure}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{figures/03/3-2_mypage.pdf}
+    \includegraphics[width=\linewidth]{figures/03/3-2_mypage.png}
     \caption{競技者管理・受付画面イメージ}
     \label{fig:player_manage_ui}
 \end{figure}
@@ -163,14 +163,14 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{figures/03/競技者向け2.drawio.pdf}
+    \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{figures/03/3.2_(d).pdf}
     \caption{競技者向け試合情報確認機能}
     \label{fig:player_mypage_activity_ui}
 \end{figure}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{figures/03/3-2_manage.pdf}
+    \includegraphics[width=\linewidth]{figures/03/3-2_manage.png}
     \caption{競技者マイページ・試合情報画面イメージ}
     \label{fig:player_mypage_ui}
 \end{figure}
@@ -192,9 +192,22 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{figures/03/password_reset_activity.pdf}
-    \caption{パスワード再設定機能}
-    \label{fig:password_ui_activity}
+    \includegraphics[width=0.85\linewidth, height=0.85\textheight, keepaspectratio]{figures/03/3.2_(e)_1.pdf}
+    \caption{パスワード再設定機能（再設定メール送信）}
+    \label{fig:password_reset_send}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth, height=0.80\textheight, keepaspectratio]{figures/03/3.2_(e)_2.pdf}
+    \begin{flushleft}
+        \footnotesize
+        ※未登録の場合はメールを送信しないが、送信受付メッセージは登録済みの場合と同じにする。\\
+        ※パスワードの具体的な入力条件とリンクの有効期間は、内部設計で定義する。\\
+        ※専用リンクが無効（期限切れ・使用済み等）でエラー終了した場合は、再設定申請（図\ref{fig:password_reset_send}）からやり直す。
+    \end{flushleft}
+    \caption{パスワード再設定機能（パスワード更新）}
+    \label{fig:password_reset_update}
 \end{figure}
 
 \begin{figure}[H]
@@ -224,14 +237,14 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{figures/03/トーナメント作成2.drawio.pdf}
+    \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{figures/03/3.3_(a).pdf}
     \caption{トーナメント作成機能}
     \label{fig:tournament_bracket_activity_ui}
 \end{figure}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{figures/03/3-3_bracket.pdf}
+    \includegraphics[width=\linewidth]{figures/03/3-3_bracket.png}
     \caption{トーナメント作成画面イメージ}
     \label{fig:tournament_bracket_ui}
 \end{figure}
@@ -253,14 +266,14 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{figures/03/試合結果3.drawio.pdf}
+    \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{figures/03/3.3_(b).pdf}
     \caption{試合結果登録機能}
     \label{fig:match_result_activity_ui}
 \end{figure}
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{figures/03/3-3_result.pdf}
+    \includegraphics[width=\linewidth]{figures/03/3-3_result.png}
     \caption{大会進行状況・対戦表画面イメージ}
     \label{fig:match_result_ui}
 \end{figure}
@@ -282,7 +295,7 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{figures/03/3-3_progress.pdf}
+    \includegraphics[width=\linewidth]{figures/03/3-3_progress.png}
     \caption{試合結果登録画面イメージ}
     \label{fig:tournament_progress_ui}
 \end{figure}
@@ -304,7 +317,7 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{figures/03/3-3_status.pdf}
+    \includegraphics[width=\linewidth]{figures/03/3-3_status.png}
     \caption{試合状態管理画面イメージ}
     \label{fig:match_status_ui}
 \end{figure}
@@ -327,7 +340,7 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{figures/03/3-3_stream.pdf}
+    \includegraphics[width=\linewidth]{figures/03/3-3_stream.png}
     \caption{試合配信情報管理画面イメージ}
     \label{fig:match_stream_ui}
 \end{figure}
@@ -352,7 +365,7 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{figures/03/3-4_player.pdf}
+    \includegraphics[width=\linewidth]{figures/03/3-4_player.png}
     \caption{選手検索・プロフィール画面イメージ}
     \label{fig:spectator_player_ui}
 \end{figure}
@@ -374,7 +387,7 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{figures/03/3-4_favorite.pdf}
+    \includegraphics[width=\linewidth]{figures/03/3-4_favorite.png}
     \caption{お気に入り選手一覧画面イメージ}
     \label{fig:spectator_favorite_ui}
 \end{figure}
@@ -396,7 +409,7 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{figures/03//3-4_tracking.pdf}
+    \includegraphics[width=\linewidth]{figures/03//3-4_tracking.png}
     \caption{注目選手追跡画面イメージ}
     \label{fig:spectator_tracking_ui}
 \end{figure}
@@ -417,7 +430,7 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{figures/03/3-4_matchup.pdf}
+    \includegraphics[width=\linewidth]{figures/03/3-4_matchup.png}
     \caption{対戦履歴確認画面イメージ}
     \label{fig:spectator_history_ui}
 \end{figure}
@@ -443,7 +456,7 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{figures/03/3-4_stream.pdf}
+    \includegraphics[width=\linewidth]{figures/03/3-4_stream.png}
     \caption{ライブ配信リンク表示画面イメージ}
     \label{fig:spectator_stream_ui}
 \end{figure}
@@ -469,7 +482,7 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{figures/03/3-4_video.pdf}
+    \includegraphics[width=\linewidth]{figures/03/3-4_video.png}
     \caption{短尺動画一覧・再生画面イメージ}
     \label{fig:spectator_video_ui}
 \end{figure}
@@ -493,7 +506,7 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{figures/03/3-5_mail.pdf}
+    \includegraphics[width=\linewidth]{figures/03/3-5_mail.png}
     \caption{メール通知イメージ}
     \label{fig:notice_mail_ui}
 \end{figure}
@@ -515,7 +528,7 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth]{figures/03/3-5_fav_stream.pdf}
+    \includegraphics[width=\linewidth]{figures/03/3-5_fav_stream.png}
     \caption{お気に入り選手配信通知イメージ}
     \label{fig:notice_fav_stream_ui}
 \end{figure}
@@ -603,9 +616,26 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{figures/03/money_activity.pdf}
-    \caption{契約状況画面機能}
-    \label{fig:pricing_status_ui_activity}
+    \includegraphics[width=0.85\linewidth, height=0.82\textheight, keepaspectratio]{figures/03/3.6_(c)_1.pdf}
+    \begin{flushleft}
+        \footnotesize
+        ※大会：32人まで1,000円／64人まで1,500円／無制限3,000円。任意の配信掲載は300・600・900円。\\
+        ※広告非表示はアカウント単位でサイト全体に適用。\\
+        ※支払方法と決済結果との連動は内部設計で確定する。申込受付と決済完了は区別する。
+    \end{flushleft}
+    \caption{料金プラン申込機能}
+    \label{fig:plan_apply_activity}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth, height=0.82\textheight, keepaspectratio]{figures/03/3.6_(c)_2.pdf}
+    \begin{flushleft}
+        \footnotesize
+        ※契約状況の期間は申込時の確認内容と統一する。
+    \end{flushleft}
+    \caption{契約状況確認機能}
+    \label{fig:plan_status_activity}
 \end{figure}
 
 \begin{figure}[H]
