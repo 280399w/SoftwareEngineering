@@ -65,6 +65,9 @@
         format\_type & & & not null & varchar(30) & 大会形式 \newline（シングルエリミネーション等） \\ \hline
         entry\_start\_date & & & not null & datetime & 参加受付開始日時 \\ \hline
         entry\_end\_date & & & not null & datetime & 参加受付終了日時 \\ \hline
+        is\_public & & & not null & boolean & 公開状態（true：公開、false：非公開） \\ \hline
+        entry\_conditions & & & not null & text & 参加条件 \\ \hline
+        rules & & &  & text & ルール \\ \hline
         status & & & not null & varchar(20) & 開催状態（開催予定・開催中・終了済み・中止） \\ \hline
         stream\_url & & & & varchar(500) & 大会全体の配信URL \\ \hline
         archive\_url & & & & varchar(500) & 大会全編のアーカイブ動画URL \\ \hline
@@ -84,9 +87,11 @@
         tournament\_id & & 〇 & not null, UQ1 & integer & 参加する大会のID \newline（player\_idと複合一意） \\ \hline
         player\_id & & 〇 & not null, UQ1 & integer & 参加する選手のID \newline（tournament\_idと複合一意） \\ \hline
         registered\_at & & & not null & datetime & 参加登録日時 \\ \hline
-        status & & & not null & varchar(20) & 受付・登録状態 \newline（承認待ち・参加確定・キャンセル） \\ \hline
+        status & & & not null & varchar(20) & 参加登録状態 \newline（参加確定・キャンセル） \\ \hline
         is\_checked\_in & & & not null & boolean & 当日受付の状態（trueで受付済み。初期値false） \\ \hline
         checked\_in\_at & & & & datetime & 当日受付日時 \\ \hline
+        is\_featured & & & not null & boolean & 注目選手（true：注目、false：通常。初期値false） \\ \hline
+        final\_rank & & & & integer & 最終順位（大会終了時に保存。未確定はNULL） \\ \hline
     \end{tabularx}
 \end{table}
 
@@ -176,10 +181,12 @@
         \multicolumn{1}{|c|}{カラム名} & \multicolumn{1}{c|}{PK} & \multicolumn{1}{c|}{FK} & \multicolumn{1}{c|}{その他の制約} & \multicolumn{1}{c|}{論理データ型} & \multicolumn{1}{c|}{説明} \\ \hline
         id & 〇 & & not null, unique & integer & 通知を一意に識別する番号 \\ \hline
         user\_id & & 〇 & not null & integer & 通知先の利用者ID \\ \hline
-        notice\_type & & & not null & varchar(50) & 通知種別（メール・システム等） \\ \hline
+        tournament\_id & & 〇 & & integer & 通知する大会のID \\ \hline
+        match\_id & & 〇 & & integer & 通知する試合のID \\ \hline
+        notice\_type & & & not null & varchar(50) & 通知種別（試合予定変更・結果更新・配信開始） \\ \hline
         content & & & not null & text & 通知内容のテキスト \\ \hline
         sent\_at & & & not null & datetime & 送信日時 \\ \hline
-        status & & & not null & varchar(20) & 送信状態（送信済み・エラー等） \\ \hline
+        status & & & not null & varchar(20) & 送信状態（送信済み・送信失敗） \\ \hline
     \end{tabularx}
 \end{table}
 
@@ -199,6 +206,28 @@
         after\_value & & & not null & boolean & 修正後の受付状態 \\ \hline
         reason & & & not null & text & 修正の理由 \\ \hline
         operated\_at & & & not null & datetime & 修正日時 \\ \hline
+    \end{tabularx}
+\end{table}
+
+\noindent\textbf{動画テーブル（videos）}
+\begin{table}[H]
+    \centering
+    \caption{動画テーブル}
+    \label{tab:videos_table}
+    \begin{tabularx}{\linewidth}{|l|c|c|l|l|X|}
+        \hline
+        \rowcolor{tableblue}
+        \multicolumn{1}{|c|}{カラム名} & \multicolumn{1}{c|}{PK} & \multicolumn{1}{c|}{FK} & \multicolumn{1}{c|}{その他の制約} & \multicolumn{1}{c|}{論理データ型} & \multicolumn{1}{c|}{説明} \\ \hline
+        id & 〇 & & not null, unique & integer & 動画を一意に識別する番号 \\ \hline
+        title & & & not null & varchar(200) & 動画タイトル \\ \hline
+        genre & & & not null & varchar(30) & ジャンル \\ \hline
+        duration\_seconds & & & not null & integer & 再生時間 \\ \hline
+        video\_url & & & not null & varchar(500) & 動画ファイルのURL \\ \hline
+        thumbnail\_url & & &  & varchar(500) & サムネイルのURL \\ \hline
+        tournament\_id & & 〇 &  & integer & 関連する大会 \\ \hline
+        is\_published & & & not null & boolean & 公開フラグ \\ \hline
+        published\_at & & & not null & datetime & 公開日時 \\ \hline
+        
     \end{tabularx}
 \end{table}
 
