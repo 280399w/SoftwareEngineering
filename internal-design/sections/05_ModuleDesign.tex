@@ -199,9 +199,9 @@ M-15-T04　単体試験
     \begin{tabular}{|p{3cm}|p{10cm}|}
         \hline
         \textbf{項目} & \textbf{内容} \\ \hline
-        対応する機能 & 外部設計 3.3(c)／S-09／S-10 \\ \hline
-        利用・呼出しの主体 & 結果確定処理からの内部呼出し \\ \hline
-        実装する処理 & 確定結果を次試合・順位へ反映する（\texttt{advance\_locked}） \\ \hline
+        対応する機能 & 外部設計 3.3(e)／S-09／S-10 \\ \hline
+        利用・呼出しの主体 & 当該大会主催者 \\ \hline
+        実装する処理 & 配信情報を保存する（\texttt{save\_stream}） \\ \hline
         実装先のファイル & \texttt{playline/matches/services.py} \\ \hline
     \end{tabular}
 \end{table}
@@ -239,10 +239,12 @@ M-16-T04　単体試験
     \begin{tabular}{|p{3cm}|p{10cm}|}
         \hline
         \textbf{項目} & \textbf{内容} \\ \hline
-        対応する機能 & 外部設計 3.3(c)／S-09／S-10 \\ \hline
-        利用・呼出しの主体 & 結果確定処理からの内部呼出し \\ \hline
-        実装する処理 & 確定結果を次試合・順位へ反映する（\texttt{advance\_locked}） \\ \hline
-        実装先のファイル & \texttt{playline/matches/services.py} \\ \hline
+        対応する機能 & 外部設計 3.4(a)(d)／S-11 \\ \hline
+        利用・呼出しの主体 & 全閲覧者 \\ \hline
+        実装する処理 & 選手を検索する（\texttt{search\_players}）
+        選手詳細を取得する（\texttt{get\_players\_detail}
+        2人の対戦履歴を取得する（\texttt{get\_head\_to\_head}\\ \hline
+        実装先のファイル & \texttt{playline/spectators/selectors.py} \\ \hline
     \end{tabular}
 \end{table}
   \subsubsection*{入力する情報}
@@ -280,10 +282,12 @@ M-17-T04　単体試験
     \begin{tabular}{|p{3cm}|p{10cm}|}
         \hline
         \textbf{項目} & \textbf{内容} \\ \hline
-        対応する機能 & 外部設計 3.3(c)／S-09／S-10 \\ \hline
-        利用・呼出しの主体 & 結果確定処理からの内部呼出し \\ \hline
-        実装する処理 & 確定結果を次試合・順位へ反映する（\texttt{advance\_locked}） \\ \hline
-        実装先のファイル & \texttt{playline/matches/services.py} \\ \hline
+        対応する機能 & 外部設計 3.4(b)／S-11／マイページ \\ \hline
+        利用・呼出しの主体 & ログイン利用者 \\ \hline
+        実装する処理 & お気に入りに追加する（\texttt{add\_favorite})
+お気に入りを解除する（\texttt{remove\_favorite})
+本人のお気に入り一覧を取得する（\texttt{list\_favorites}） \\ \hline
+        実装先のファイル & \texttt{playline/spectators/services.py} \\ \hline
     \end{tabular}
 \end{table}
   \subsubsection*{入力する情報}
@@ -321,10 +325,10 @@ M-18-T04　単体試験
     \begin{tabular}{|p{3cm}|p{10cm}|}
         \hline
         \textbf{項目} & \textbf{内容} \\ \hline
-        対応する機能 & 外部設計 3.3(c)／S-09／S-10 \\ \hline
-        利用・呼出しの主体 & 結果確定処理からの内部呼出し \\ \hline
-        実装する処理 & 確定結果を次試合・順位へ反映する（\texttt{advance\_locked}） \\ \hline
-        実装先のファイル & \texttt{playline/matches/services.py} \\ \hline
+        対応する機能 & 外部設計 3.4(c)／S-11 \\ \hline
+        利用・呼出しの主体 & 公開情報の閲覧者 \\ \hline
+        実装する処理 & 選手の現在・次回試合を取得する（\texttt{get\_tracking}） \\ \hline
+        実装先のファイル & \texttt{playline/spectators/selectors.py} \\ \hline
     \end{tabular}
 \end{table}
   \subsubsection*{入力する情報}
@@ -360,10 +364,10 @@ M-19-T04　単体試験
     \begin{tabular}{|p{3cm}|p{10cm}|}
         \hline
         \textbf{項目} & \textbf{内容} \\ \hline
-        対応する機能 & 外部設計 3.3(c)／S-09／S-10 \\ \hline
-        利用・呼出しの主体 & 結果確定処理からの内部呼出し \\ \hline
-        実装する処理 & 確定結果を次試合・順位へ反映する（\texttt{advance\_locked}） \\ \hline
-        実装先のファイル & \texttt{playline/matches/services.py} \\ \hline
+        対応する機能 & 外部設計 3.4(e)／S-03／S-10 \\ \hline
+        利用・呼出しの主体 & 公開大会の閲覧者 \\ \hline
+        実装する処理 & 配信とアーカイブのリンクを取得する（\texttt{get\_watch\_links}） \\ \hline
+        実装先のファイル & \texttt{playline/spectators/selectors.py} \\ \hline
     \end{tabular}
 \end{table}
   \subsubsection*{入力する情報}
@@ -399,10 +403,11 @@ M-20-T04　単体試験
     \begin{tabular}{|p{3cm}|p{10cm}|}
         \hline
         \textbf{項目} & \textbf{内容} \\ \hline
-        対応する機能 & 外部設計 3.3(c)／S-09／S-10 \\ \hline
-        利用・呼出しの主体 & 結果確定処理からの内部呼出し \\ \hline
-        実装する処理 & 確定結果を次試合・順位へ反映する（\texttt{advance\_locked}） \\ \hline
-        実装先のファイル & \texttt{playline/matches/services.py} \\ \hline
+        対応する機能 & 外部設計 3.4(f)／動画一覧・視聴画面 \\ \hline
+        利用・呼出しの主体 & 全閲覧者／登録は管理者\\ \hline
+        実装する処理 & 短尺動画の一覧を取得する（\texttt{list\_clips}）
+        サイト内再生用の情報を取得する（\texttt{get\_clip}）\\ \hline
+        実装先のファイル & \texttt{playline/videos/selectors.py} \\ \hline
     \end{tabular}
 \end{table}
   \subsubsection*{入力する情報}
@@ -439,10 +444,11 @@ M-21-T04　単体試験
     \begin{tabular}{|p{3cm}|p{10cm}|}
         \hline
         \textbf{項目} & \textbf{内容} \\ \hline
-        対応する機能 & 外部設計 3.3(c)／S-09／S-10 \\ \hline
-        利用・呼出しの主体 & 結果確定処理からの内部呼出し \\ \hline
-        実装する処理 & 確定結果を次試合・順位へ反映する（\texttt{advance\_locked}） \\ \hline
-        実装先のファイル & \texttt{playline/matches/services.py} \\ \hline
+        対応する機能 & 外部設計 3.5(a)／外部メールアプリ \\ \hline
+        利用・呼出しの主体 & 内部イベント／システム管理者 \\ \hline
+        実装する処理 & 通知ジョブを登録する（\texttt{enqueue\_notice}）
+        送信時刻を迎えた通知を送る（\texttt{dispatch\_due}）\\ \hline
+        実装先のファイル & \texttt{playline/notifications/services.py} \\ \hline
     \end{tabular}
 \end{table}
   \subsubsection*{入力する情報}
@@ -486,10 +492,10 @@ M-22-T06　単体試験
     \begin{tabular}{|p{3cm}|p{10cm}|}
         \hline
         \textbf{項目} & \textbf{内容} \\ \hline
-        対応する機能 & 外部設計 3.3(c)／S-09／S-10 \\ \hline
-        利用・呼出しの主体 & 結果確定処理からの内部呼出し \\ \hline
-        実装する処理 & 確定結果を次試合・順位へ反映する（\texttt{advance\_locked}） \\ \hline
-        実装先のファイル & \texttt{playline/matches/services.py} \\ \hline
+        対応する機能 & 外部設計 3.5(b)／外部メールアプリ \\ \hline
+        利用・呼出しの主体 & 配信中への状態変更イベント \\ \hline
+        実装する処理 & お気に入り選手の配信通知を登録する（\texttt{enqueue\_stream\_started}） \\ \hline
+        実装先のファイル & \texttt{playline/notifications/services.py} \\ \hline
     \end{tabular}
 \end{table}
   \subsubsection*{入力する情報}
@@ -526,10 +532,11 @@ M-23-T04　単体試験
     \begin{tabular}{|p{3cm}|p{10cm}|}
         \hline
         \textbf{項目} & \textbf{内容} \\ \hline
-        対応する機能 & 外部設計 3.3(c)／S-09／S-10 \\ \hline
-        利用・呼出しの主体 & 結果確定処理からの内部呼出し \\ \hline
-        実装する処理 & 確定結果を次試合・順位へ反映する（\texttt{advance\_locked}） \\ \hline
-        実装先のファイル & \texttt{playline/matches/services.py} \\ \hline
+        対応する機能 & 外部設計 3.6(a)・図49／料金・契約からの選択画面 \\ \hline
+        利用・呼出しの主体 & 大会主催者／広告非表示を契約する本人 \\ \hline
+        実装する処理 & 選べる料金プランを取得する（\texttt{get\_plan\_options}）
+        プラン選択を確認する（\texttt{validate\_selection}）\\ \hline
+        実装先のファイル & \texttt{playline/billing/services.py} \\ \hline
     \end{tabular}
 \end{table}
   \subsubsection*{入力する情報}
@@ -567,10 +574,13 @@ M-24-T04　単体試験
     \begin{tabular}{|p{3cm}|p{10cm}|}
         \hline
         \textbf{項目} & \textbf{内容} \\ \hline
-        対応する機能 & 外部設計 3.3(c)／S-09／S-10 \\ \hline
-        利用・呼出しの主体 & 結果確定処理からの内部呼出し \\ \hline
-        実装する処理 & 確定結果を次試合・順位へ反映する（\texttt{advance\_locked}） \\ \hline
-        実装先のファイル & \texttt{playline/matches/services.py} \\ \hline
+        対応する機能 & 外部設計 3.6(b)・図49／契約内容確認画面 \\ \hline
+        利用・呼出しの主体 & 対象大会主催者／月額契約本人 \\ \hline
+        実装する処理 & 契約の見積を作る（\texttt{create\_quote}）
+        契約申込を確定する（\texttt{apply\_contact}）
+        外部決済を開始する（\texttt{start\_payment}）
+        署名付き決済結果を処理する（\texttt{process\_payment\_event}）\\ \hline
+        実装先のファイル & \texttt{playline/billing/services.py} \\ \hline
     \end{tabular}
 \end{table}
   \subsubsection*{入力する情報}
@@ -619,10 +629,11 @@ M-25-T07　単体試験
     \begin{tabular}{|p{3cm}|p{10cm}|}
         \hline
         \textbf{項目} & \textbf{内容} \\ \hline
-        対応する機能 & 外部設計 3.3(c)／S-09／S-10 \\ \hline
-        利用・呼出しの主体 & 結果確定処理からの内部呼出し \\ \hline
-        実装する処理 & 確定結果を次試合・順位へ反映する（\texttt{advance\_locked}） \\ \hline
-        実装先のファイル & \texttt{playline/matches/services.py} \\ \hline
+        対応する機能 & 外部設計 3.6(c)・図50／契約状況画面 \\ \hline
+        利用・呼出しの主体 & 本人／対象大会主催者 \\ \hline
+        実装する処理 & 本人が閲覧できる契約を取得する（\texttt{list\_contracts}）
+        広告非表示を適用できるか判定する（\texttt{is\_ad\_free}）\\ \hline
+        実装先のファイル & \texttt{playline/billing/selectors.py} \\ \hline
     \end{tabular}
 \end{table}
   \subsubsection*{入力する情報}
