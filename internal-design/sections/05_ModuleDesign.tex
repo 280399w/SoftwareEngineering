@@ -131,6 +131,12 @@
   終了または不戦勝だけを反映。次試合未開始なら割当を更新し、下流開始済みの勝者変更は現在の状態と競合。総当たりは勝数降順→得点差降順→2人同率時の当該対戦→同順位。3人以上の同率は当該対戦で無理に一列化しない。
   \subsubsection*{エラー時の対応}
   未確定結果の反映は409。下流試合が開始済みの勝者変更は409とし、自動上書きをせず主催者へ再調整を求める。
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{図07_確定結果の進行反映.pdf}
+    \caption{確定結果の進行反映}
+    \label{fig:progress}
+\end{figure}
   \subsubsection*{試験で確認すること}
   M-14-T01　単体試験
 前提・操作：終了、未反映、次枠が未開始
@@ -466,6 +472,12 @@ M-21-T04　単体試験
   通知の重複を防ぐキーは宛先を含め一意。ワーカーは期限付きロックで確保し、送信中にDBロックを保持しない。最大は初回＋再試行3回。再試行待機は失敗時点から60/300/1800秒。再設定要求が失効したジョブは送信せず終了。
   \subsubsection*{エラー時の対応}
   一時失敗は1分・5分・30分後の最大3回再試行を本書の設計値とする。恒久エラーは停止し管理者へ通知する。
+   \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{図08_通知ジョブの再試行.pdf}
+    \caption{通知ジョブの再試行}
+    \label{fig:call}
+\end{figure}
   \subsubsection*{試験で確認すること}
   M-22-T01　単体試験
 前提・操作：同じ通知の重複を防ぐキーを2回通知ジョブの登録処理
@@ -600,6 +612,12 @@ M-24-T04　単体試験
   申込処理はDB保存までを責務とし、外部決済とは分離。見積所有者・期限・価格更新番号・権限を再検証する。同じ申込の識別キーは同じ申込を返すが別利用者による再利用は拒否。決済済みへの変更は署名済みイベントと金額・通貨・取引ID一致時のみ。
   \subsubsection*{エラー時の対応}
   見積期限切れ・価格改定・大会削除・権限喪失は409。要求キー再送は同一申込を返す。同一期間の重複有効契約を作らない。
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{図09_契約申込と外部決済の分離.pdf}
+    \caption{契約申込と外部決済の分離}
+    \label{fig:contact_pay}
+\end{figure}
   \subsubsection*{試験で確認すること}
   M-25-T01　単体試験
 前提・操作：小規模1000＋配信掲載300、別に広告非表示300
@@ -622,6 +640,8 @@ M-25-T06　単体試験
 M-25-T07　単体試験
 前提・操作：別利用者の見積・キー、または申込時に主催者権限喪失
 期待する結果：操作権限なしまたは対象なし・公開対象外。契約行0増。
+
+
 
 \subsection*{M-26 契約状況と適用判定}
 \begin{table}[htbp]
