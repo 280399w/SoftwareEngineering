@@ -105,6 +105,18 @@
   \subsubsection*{試験で確認すること}
 
 \subsection*{M-14 大会進行と順位の更新}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{項目} & \textbf{内容} \\ \hline
+        対応する機能 & 外部設計 3.3(c)／S-09／S-10 \\ \hline
+        利用・呼出しの主体 & 結果確定処理からの内部呼出し \\ \hline
+        実装する処理 & 確定結果を次試合・順位へ反映する（\texttt{advance\_locked}） \\ \hline
+        実装先のファイル & \texttt{playline/matches/services.py} \\ \hline
+    \end{tabular}
+\end{table}
+
   \subsubsection*{入力する情報}
   ・結果が確定した試合IDと、その結果の更新番号。
 ・結果確定処理からだけ呼び出す。呼出し元と同じ保存処理・行ロックを使用する。
@@ -142,6 +154,17 @@ M-14-T06　単体試験
   
 
 \subsection*{M-15 試合状態の管理}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{項目} & \textbf{内容} \\ \hline
+        対応する機能 & 外部設計 3.3(d)／S-09 \\ \hline
+        利用・呼出しの主体 & 当該大会主催者／内部処理 \\ \hline
+        実装する処理 & 許可された試合状態へ変更する（\texttt{transition\_match}） \\ \hline
+        実装先のファイル & \texttt{playline/matches/services.py} \\ \hline
+    \end{tabular}
+\end{table}
   \subsubsection*{入力する情報}
   ・試合ID、表示時の更新番号、変更先の試合状態。
 ・中止する場合は理由。画面から指定できる変更先は「進行中」「中止」に限定する。
@@ -171,6 +194,17 @@ M-15-T04　単体試験
 
 
 \subsection*{M-16 配信情報と配信状態の登録}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{項目} & \textbf{内容} \\ \hline
+        対応する機能 & 外部設計 3.3(c)／S-09／S-10 \\ \hline
+        利用・呼出しの主体 & 結果確定処理からの内部呼出し \\ \hline
+        実装する処理 & 確定結果を次試合・順位へ反映する（\texttt{advance\_locked}） \\ \hline
+        実装先のファイル & \texttt{playline/matches/services.py} \\ \hline
+    \end{tabular}
+\end{table}
   \subsubsection*{入力する情報}
   ・試合ID、表示時の更新番号、配信状態。
 ・ライブ配信URLとアーカイブURL：任意で各500文字以下。httpまたはhttpsで始まるURLに限る。
@@ -200,6 +234,17 @@ M-16-T04　単体試験
 期待する結果：操作権限なしまたは現在の状態と競合。ジョブ作成0。
 
 \subsection*{M-17 選手検索と履歴の表示}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{項目} & \textbf{内容} \\ \hline
+        対応する機能 & 外部設計 3.3(c)／S-09／S-10 \\ \hline
+        利用・呼出しの主体 & 結果確定処理からの内部呼出し \\ \hline
+        実装する処理 & 確定結果を次試合・順位へ反映する（\texttt{advance\_locked}） \\ \hline
+        実装先のファイル & \texttt{playline/matches/services.py} \\ \hline
+    \end{tabular}
+\end{table}
   \subsubsection*{入力する情報}
   ・検索：プレイヤー名0〜50文字と、1以上のページ番号。1ページ20件。
 ・詳細：固定の選手ID。対戦履歴：異なる2人の選手ID。
@@ -230,6 +275,17 @@ M-17-T04　単体試験
 
 
 \subsection*{M-18 お気に入りの登録と一覧}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{項目} & \textbf{内容} \\ \hline
+        対応する機能 & 外部設計 3.3(c)／S-09／S-10 \\ \hline
+        利用・呼出しの主体 & 結果確定処理からの内部呼出し \\ \hline
+        実装する処理 & 確定結果を次試合・順位へ反映する（\texttt{advance\_locked}） \\ \hline
+        実装先のファイル & \texttt{playline/matches/services.py} \\ \hline
+    \end{tabular}
+\end{table}
   \subsubsection*{入力する情報}
   ・お気に入りに追加・解除する選手ID。
 ・登録者本人はログイン情報から取得し、他人の利用者IDを入力させない。
@@ -260,6 +316,17 @@ M-18-T04　単体試験
 
   
 \subsection*{M-19 お気に入り選手の追跡}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{項目} & \textbf{内容} \\ \hline
+        対応する機能 & 外部設計 3.3(c)／S-09／S-10 \\ \hline
+        利用・呼出しの主体 & 結果確定処理からの内部呼出し \\ \hline
+        実装する処理 & 確定結果を次試合・順位へ反映する（\texttt{advance\_locked}） \\ \hline
+        実装先のファイル & \texttt{playline/matches/services.py} \\ \hline
+    \end{tabular}
+\end{table}
   \subsubsection*{入力する情報}
   ・追跡する選手IDと大会ID。
 ・対象選手が当該大会に参加しており、大会を閲覧できることを確認する。
@@ -288,6 +355,17 @@ M-19-T04　単体試験
 期待する結果：対象なし・公開対象外。
 
 \subsection*{M-20 外部配信とアーカイブ案内}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{項目} & \textbf{内容} \\ \hline
+        対応する機能 & 外部設計 3.3(c)／S-09／S-10 \\ \hline
+        利用・呼出しの主体 & 結果確定処理からの内部呼出し \\ \hline
+        実装する処理 & 確定結果を次試合・順位へ反映する（\texttt{advance\_locked}） \\ \hline
+        実装先のファイル & \texttt{playline/matches/services.py} \\ \hline
+    \end{tabular}
+\end{table}
   \subsubsection*{入力する情報}
   ・大会IDと、必要に応じて試合ID。
 ・試合を指定した場合は、その試合が同じ大会に属することを確認する。
@@ -316,6 +394,17 @@ M-20-T04　単体試験
 期待する結果：該当URLは未設定とし、管理用警告を記録。スクリプトを返さない。
 
 \subsection*{M-21 短尺動画の一覧と再生}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{項目} & \textbf{内容} \\ \hline
+        対応する機能 & 外部設計 3.3(c)／S-09／S-10 \\ \hline
+        利用・呼出しの主体 & 結果確定処理からの内部呼出し \\ \hline
+        実装する処理 & 確定結果を次試合・順位へ反映する（\texttt{advance\_locked}） \\ \hline
+        実装先のファイル & \texttt{playline/matches/services.py} \\ \hline
+    \end{tabular}
+\end{table}
   \subsubsection*{入力する情報}
   ・一覧：任意のジャンルと、1以上のページ番号。1ページ6件。
 ・ジャンルはハイライト・攻略解説・選手紹介。再生時は動画IDを指定する。
@@ -345,6 +434,17 @@ M-21-T04　単体試験
 
 
 \subsection*{M-22 イベントメール通知}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{項目} & \textbf{内容} \\ \hline
+        対応する機能 & 外部設計 3.3(c)／S-09／S-10 \\ \hline
+        利用・呼出しの主体 & 結果確定処理からの内部呼出し \\ \hline
+        実装する処理 & 確定結果を次試合・順位へ反映する（\texttt{advance\_locked}） \\ \hline
+        実装先のファイル & \texttt{playline/matches/services.py} \\ \hline
+    \end{tabular}
+\end{table}
   \subsubsection*{入力する情報}
   ・通知登録：通知先の利用者ID、重複登録を防ぐ識別キー、通知の種類、メール作成に必要な情報。
 ・送信処理：一度に扱う件数を1〜100件で指定する。
@@ -381,6 +481,17 @@ M-22-T06　単体試験
 期待する結果：メール送信処理呼出し0。送信見送り件数を加算し機密メール作成用の情報を破棄する
 
 \subsection*{M-23 お気に入り選手の配信通知}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{項目} & \textbf{内容} \\ \hline
+        対応する機能 & 外部設計 3.3(c)／S-09／S-10 \\ \hline
+        利用・呼出しの主体 & 結果確定処理からの内部呼出し \\ \hline
+        実装する処理 & 確定結果を次試合・順位へ反映する（\texttt{advance\_locked}） \\ \hline
+        実装先のファイル & \texttt{playline/matches/services.py} \\ \hline
+    \end{tabular}
+\end{table}
   \subsubsection*{入力する情報}
   ・配信開始の識別キー、試合ID、配信情報の更新番号。
 ・配信状態が実際に「配信中」へ変わった場合だけ通知対象とする。
@@ -410,6 +521,17 @@ M-23-T04　単体試験
 
 
 \subsection*{M-24 料金プラン選択}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{項目} & \textbf{内容} \\ \hline
+        対応する機能 & 外部設計 3.3(c)／S-09／S-10 \\ \hline
+        利用・呼出しの主体 & 結果確定処理からの内部呼出し \\ \hline
+        実装する処理 & 確定結果を次試合・順位へ反映する（\texttt{advance\_locked}） \\ \hline
+        実装先のファイル & \texttt{playline/matches/services.py} \\ \hline
+    \end{tabular}
+\end{table}
   \subsubsection*{入力する情報}
   ・契約種別：大会契約または広告非表示の月額契約。
 ・大会契約：対象大会、人数別プラン、任意の配信掲載プラン。月額契約：広告非表示プラン。
@@ -440,6 +562,17 @@ M-24-T04　単体試験
 
 
 \subsection*{M-25 契約確認と申込}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{項目} & \textbf{内容} \\ \hline
+        対応する機能 & 外部設計 3.3(c)／S-09／S-10 \\ \hline
+        利用・呼出しの主体 & 結果確定処理からの内部呼出し \\ \hline
+        実装する処理 & 確定結果を次試合・順位へ反映する（\texttt{advance\_locked}） \\ \hline
+        実装先のファイル & \texttt{playline/matches/services.py} \\ \hline
+    \end{tabular}
+\end{table}
   \subsubsection*{入力する情報}
   ・見積作成：契約種別と選択プラン。見積は15分有効。
 ・申込確定：見積IDと、同じ申込の再送を区別する要求キー。
@@ -481,6 +614,17 @@ M-25-T07　単体試験
 期待する結果：操作権限なしまたは対象なし・公開対象外。契約行0増。
 
 \subsection*{M-26 契約状況と適用判定}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{項目} & \textbf{内容} \\ \hline
+        対応する機能 & 外部設計 3.3(c)／S-09／S-10 \\ \hline
+        利用・呼出しの主体 & 結果確定処理からの内部呼出し \\ \hline
+        実装する処理 & 確定結果を次試合・順位へ反映する（\texttt{advance\_locked}） \\ \hline
+        実装先のファイル & \texttt{playline/matches/services.py} \\ \hline
+    \end{tabular}
+\end{table}
   \subsubsection*{入力する情報}
   ・ログイン利用者本人の情報。大会契約を絞り込む場合は対象大会ID。
 ・有料機能の適用判定では現在時刻も使用する。
