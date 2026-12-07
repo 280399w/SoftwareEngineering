@@ -104,7 +104,19 @@
   \subsubsection*{エラー時の対応}
   \subsubsection*{試験で確認すること}
 
-\subsection*{M-14 大会進行と順位の更新}
+  \subsection*{M-14 大会進行と順位の更新}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{項目} & \textbf{内容} \\ \hline
+        対応する機能 & 外部設計 3.3(c)／S-09／S-10 \\ \hline
+        利用・呼出しの主体 & 結果確定処理からの内部呼出し \\ \hline
+        実装する処理 & 確定結果を次試合・順位へ反映する（\texttt{advance\_locked}） \\ \hline
+        実装先のファイル & \texttt{playline/matches/services.py} \\ \hline
+    \end{tabular}
+\end{table}
+
   \subsubsection*{入力する情報}
   ・結果が確定した試合IDと、その結果の更新番号。
 ・結果確定処理からだけ呼び出す。呼出し元と同じ保存処理・行ロックを使用する。
@@ -119,6 +131,12 @@
   終了または不戦勝だけを反映。次試合未開始なら割当を更新し、下流開始済みの勝者変更は現在の状態と競合。総当たりは勝数降順→得点差降順→2人同率時の当該対戦→同順位。3人以上の同率は当該対戦で無理に一列化しない。
   \subsubsection*{エラー時の対応}
   未確定結果の反映は409。下流試合が開始済みの勝者変更は409とし、自動上書きをせず主催者へ再調整を求める。
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{図07_確定結果の進行反映.pdf}
+    \caption{確定結果の進行反映}
+    \label{fig:progress}
+\end{figure}
   \subsubsection*{試験で確認すること}
   M-14-T01　単体試験
 前提・操作：終了、未反映、次枠が未開始
@@ -142,6 +160,17 @@ M-14-T06　単体試験
   
 
 \subsection*{M-15 試合状態の管理}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{項目} & \textbf{内容} \\ \hline
+        対応する機能 & 外部設計 3.3(d)／S-09 \\ \hline
+        利用・呼出しの主体 & 当該大会主催者／内部処理 \\ \hline
+        実装する処理 & 許可された試合状態へ変更する（\texttt{transition\_match}） \\ \hline
+        実装先のファイル & \texttt{playline/matches/services.py} \\ \hline
+    \end{tabular}
+\end{table}
   \subsubsection*{入力する情報}
   ・試合ID、表示時の更新番号、変更先の試合状態。
 ・中止する場合は理由。画面から指定できる変更先は「進行中」「中止」に限定する。
@@ -171,6 +200,17 @@ M-15-T04　単体試験
 
 
 \subsection*{M-16 配信情報と配信状態の登録}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{項目} & \textbf{内容} \\ \hline
+        対応する機能 & 外部設計 3.3(e)／S-09／S-10 \\ \hline
+        利用・呼出しの主体 & 当該大会主催者 \\ \hline
+        実装する処理 & 配信情報を保存する（\texttt{save\_stream}） \\ \hline
+        実装先のファイル & \texttt{playline/matches/services.py} \\ \hline
+    \end{tabular}
+\end{table}
   \subsubsection*{入力する情報}
   ・試合ID、表示時の更新番号、配信状態。
 ・ライブ配信URLとアーカイブURL：任意で各500文字以下。httpまたはhttpsで始まるURLに限る。
@@ -200,6 +240,19 @@ M-16-T04　単体試験
 期待する結果：操作権限なしまたは現在の状態と競合。ジョブ作成0。
 
 \subsection*{M-17 選手検索と履歴の表示}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{項目} & \textbf{内容} \\ \hline
+        対応する機能 & 外部設計 3.4(a)(d)／S-11 \\ \hline
+        利用・呼出しの主体 & 全閲覧者 \\ \hline
+        実装する処理 & 選手を検索する（\texttt{search\_players}）
+        選手詳細を取得する（\texttt{get\_players\_detail}
+        2人の対戦履歴を取得する（\texttt{get\_head\_to\_head}\\ \hline
+        実装先のファイル & \texttt{playline/spectators/selectors.py} \\ \hline
+    \end{tabular}
+\end{table}
   \subsubsection*{入力する情報}
   ・検索：プレイヤー名0〜50文字と、1以上のページ番号。1ページ20件。
 ・詳細：固定の選手ID。対戦履歴：異なる2人の選手ID。
@@ -230,6 +283,19 @@ M-17-T04　単体試験
 
 
 \subsection*{M-18 お気に入りの登録と一覧}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{項目} & \textbf{内容} \\ \hline
+        対応する機能 & 外部設計 3.4(b)／S-11／マイページ \\ \hline
+        利用・呼出しの主体 & ログイン利用者 \\ \hline
+        実装する処理 & お気に入りに追加する（\texttt{add\_favorite})
+お気に入りを解除する（\texttt{remove\_favorite})
+本人のお気に入り一覧を取得する（\texttt{list\_favorites}） \\ \hline
+        実装先のファイル & \texttt{playline/spectators/services.py} \\ \hline
+    \end{tabular}
+\end{table}
   \subsubsection*{入力する情報}
   ・お気に入りに追加・解除する選手ID。
 ・登録者本人はログイン情報から取得し、他人の利用者IDを入力させない。
@@ -260,6 +326,17 @@ M-18-T04　単体試験
 
   
 \subsection*{M-19 お気に入り選手の追跡}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{項目} & \textbf{内容} \\ \hline
+        対応する機能 & 外部設計 3.4(c)／S-11 \\ \hline
+        利用・呼出しの主体 & 公開情報の閲覧者 \\ \hline
+        実装する処理 & 選手の現在・次回試合を取得する（\texttt{get\_tracking}） \\ \hline
+        実装先のファイル & \texttt{playline/spectators/selectors.py} \\ \hline
+    \end{tabular}
+\end{table}
   \subsubsection*{入力する情報}
   ・追跡する選手IDと大会ID。
 ・対象選手が当該大会に参加しており、大会を閲覧できることを確認する。
@@ -288,6 +365,17 @@ M-19-T04　単体試験
 期待する結果：対象なし・公開対象外。
 
 \subsection*{M-20 外部配信とアーカイブ案内}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{項目} & \textbf{内容} \\ \hline
+        対応する機能 & 外部設計 3.4(e)／S-03／S-10 \\ \hline
+        利用・呼出しの主体 & 公開大会の閲覧者 \\ \hline
+        実装する処理 & 配信とアーカイブのリンクを取得する（\texttt{get\_watch\_links}） \\ \hline
+        実装先のファイル & \texttt{playline/spectators/selectors.py} \\ \hline
+    \end{tabular}
+\end{table}
   \subsubsection*{入力する情報}
   ・大会IDと、必要に応じて試合ID。
 ・試合を指定した場合は、その試合が同じ大会に属することを確認する。
@@ -316,6 +404,18 @@ M-20-T04　単体試験
 期待する結果：該当URLは未設定とし、管理用警告を記録。スクリプトを返さない。
 
 \subsection*{M-21 短尺動画の一覧と再生}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{項目} & \textbf{内容} \\ \hline
+        対応する機能 & 外部設計 3.4(f)／動画一覧・視聴画面 \\ \hline
+        利用・呼出しの主体 & 全閲覧者／登録は管理者\\ \hline
+        実装する処理 & 短尺動画の一覧を取得する（\texttt{list\_clips}）
+        サイト内再生用の情報を取得する（\texttt{get\_clip}）\\ \hline
+        実装先のファイル & \texttt{playline/videos/selectors.py} \\ \hline
+    \end{tabular}
+\end{table}
   \subsubsection*{入力する情報}
   ・一覧：任意のジャンルと、1以上のページ番号。1ページ6件。
 ・ジャンルはハイライト・攻略解説・選手紹介。再生時は動画IDを指定する。
@@ -345,6 +445,18 @@ M-21-T04　単体試験
 
 
 \subsection*{M-22 イベントメール通知}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{項目} & \textbf{内容} \\ \hline
+        対応する機能 & 外部設計 3.5(a)／外部メールアプリ \\ \hline
+        利用・呼出しの主体 & 内部イベント／システム管理者 \\ \hline
+        実装する処理 & 通知ジョブを登録する（\texttt{enqueue\_notice}）
+        送信時刻を迎えた通知を送る（\texttt{dispatch\_due}）\\ \hline
+        実装先のファイル & \texttt{playline/notifications/services.py} \\ \hline
+    \end{tabular}
+\end{table}
   \subsubsection*{入力する情報}
   ・通知登録：通知先の利用者ID、重複登録を防ぐ識別キー、通知の種類、メール作成に必要な情報。
 ・送信処理：一度に扱う件数を1〜100件で指定する。
@@ -360,6 +472,12 @@ M-21-T04　単体試験
   通知の重複を防ぐキーは宛先を含め一意。ワーカーは期限付きロックで確保し、送信中にDBロックを保持しない。最大は初回＋再試行3回。再試行待機は失敗時点から60/300/1800秒。再設定要求が失効したジョブは送信せず終了。
   \subsubsection*{エラー時の対応}
   一時失敗は1分・5分・30分後の最大3回再試行を本書の設計値とする。恒久エラーは停止し管理者へ通知する。
+   \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{図08_通知ジョブの再試行.pdf}
+    \caption{通知ジョブの再試行}
+    \label{fig:call}
+\end{figure}
   \subsubsection*{試験で確認すること}
   M-22-T01　単体試験
 前提・操作：同じ通知の重複を防ぐキーを2回通知ジョブの登録処理
@@ -381,6 +499,17 @@ M-22-T06　単体試験
 期待する結果：メール送信処理呼出し0。送信見送り件数を加算し機密メール作成用の情報を破棄する
 
 \subsection*{M-23 お気に入り選手の配信通知}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{項目} & \textbf{内容} \\ \hline
+        対応する機能 & 外部設計 3.5(b)／外部メールアプリ \\ \hline
+        利用・呼出しの主体 & 配信中への状態変更イベント \\ \hline
+        実装する処理 & お気に入り選手の配信通知を登録する（\texttt{enqueue\_stream\_started}） \\ \hline
+        実装先のファイル & \texttt{playline/notifications/services.py} \\ \hline
+    \end{tabular}
+\end{table}
   \subsubsection*{入力する情報}
   ・配信開始の識別キー、試合ID、配信情報の更新番号。
 ・配信状態が実際に「配信中」へ変わった場合だけ通知対象とする。
@@ -410,6 +539,18 @@ M-23-T04　単体試験
 
 
 \subsection*{M-24 料金プラン選択}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{項目} & \textbf{内容} \\ \hline
+        対応する機能 & 外部設計 3.6(a)・図49／料金・契約からの選択画面 \\ \hline
+        利用・呼出しの主体 & 大会主催者／広告非表示を契約する本人 \\ \hline
+        実装する処理 & 選べる料金プランを取得する（\texttt{get\_plan\_options}）
+        プラン選択を確認する（\texttt{validate\_selection}）\\ \hline
+        実装先のファイル & \texttt{playline/billing/services.py} \\ \hline
+    \end{tabular}
+\end{table}
   \subsubsection*{入力する情報}
   ・契約種別：大会契約または広告非表示の月額契約。
 ・大会契約：対象大会、人数別プラン、任意の配信掲載プラン。月額契約：広告非表示プラン。
@@ -440,6 +581,20 @@ M-24-T04　単体試験
 
 
 \subsection*{M-25 契約確認と申込}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{項目} & \textbf{内容} \\ \hline
+        対応する機能 & 外部設計 3.6(b)・図49／契約内容確認画面 \\ \hline
+        利用・呼出しの主体 & 対象大会主催者／月額契約本人 \\ \hline
+        実装する処理 & 契約の見積を作る（\texttt{create\_quote}）
+        契約申込を確定する（\texttt{apply\_contact}）
+        外部決済を開始する（\texttt{start\_payment}）
+        署名付き決済結果を処理する（\texttt{process\_payment\_event}）\\ \hline
+        実装先のファイル & \texttt{playline/billing/services.py} \\ \hline
+    \end{tabular}
+\end{table}
   \subsubsection*{入力する情報}
   ・見積作成：契約種別と選択プラン。見積は15分有効。
 ・申込確定：見積IDと、同じ申込の再送を区別する要求キー。
@@ -457,6 +612,12 @@ M-24-T04　単体試験
   申込処理はDB保存までを責務とし、外部決済とは分離。見積所有者・期限・価格更新番号・権限を再検証する。同じ申込の識別キーは同じ申込を返すが別利用者による再利用は拒否。決済済みへの変更は署名済みイベントと金額・通貨・取引ID一致時のみ。
   \subsubsection*{エラー時の対応}
   見積期限切れ・価格改定・大会削除・権限喪失は409。要求キー再送は同一申込を返す。同一期間の重複有効契約を作らない。
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{図09_契約申込と外部決済の分離.pdf}
+    \caption{契約申込と外部決済の分離}
+    \label{fig:contact_pay}
+\end{figure}
   \subsubsection*{試験で確認すること}
   M-25-T01　単体試験
 前提・操作：小規模1000＋配信掲載300、別に広告非表示300
@@ -480,7 +641,21 @@ M-25-T07　単体試験
 前提・操作：別利用者の見積・キー、または申込時に主催者権限喪失
 期待する結果：操作権限なしまたは対象なし・公開対象外。契約行0増。
 
+
+
 \subsection*{M-26 契約状況と適用判定}
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{|p{3cm}|p{10cm}|}
+        \hline
+        \textbf{項目} & \textbf{内容} \\ \hline
+        対応する機能 & 外部設計 3.6(c)・図50／契約状況画面 \\ \hline
+        利用・呼出しの主体 & 本人／対象大会主催者 \\ \hline
+        実装する処理 & 本人が閲覧できる契約を取得する（\texttt{list\_contracts}）
+        広告非表示を適用できるか判定する（\texttt{is\_ad\_free}）\\ \hline
+        実装先のファイル & \texttt{playline/billing/selectors.py} \\ \hline
+    \end{tabular}
+\end{table}
   \subsubsection*{入力する情報}
   ・ログイン利用者本人の情報。大会契約を絞り込む場合は対象大会ID。
 ・有料機能の適用判定では現在時刻も使用する。
@@ -507,6 +682,3 @@ M-26-T03　単体試験
 M-26-T04　単体試験
 前提・操作：契約後にマスタ料金を変更して一覧取得
 期待する結果：保存済み料金と期間を返す。契約なしは空配列の正常応答。
-
-
-
