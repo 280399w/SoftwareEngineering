@@ -1,108 +1,278 @@
 \section{機能ごとの処理と試験}
 
-\subsection*{M-01 アカウント登録}
-  \subsubsection*{入力する情報}
-  \subsubsection*{返す情報}
-  \subsubsection*{処理内容}
-  \subsubsection*{保存する際の条件}
-  \subsubsection*{エラー時の対応}
-  \subsubsection*{試験で確認すること}
+  \subsection*{M-01 アカウント登録}
+    \subsubsection*{入力する情報}
+      \begin{itemize}
+        \item 氏名：姓・名をそれぞれ1~50文字で入力する
+        \item プレイヤー名：公開する名前を1~50文字で入力する
+        \item メールアドレス：1~256文字。前後の空白を除き、大文字・小文字を区別せず重複を確認する
+        \item パスワード：12 ~ 256文字。確認用のパスワードも入力する。パスワードの空白を勝手に取り除いたり、途中で切ったりしない。
+      \end{itemize}
+    \subsubsection*{返す情報}
+      \begin{itemize}
+        \item 登録した利用者ID、固定の選手ID、公開プレイヤー名。
+        \item パスワードは返さず、公開用の結果にはメールアドレスも含めない。
+      \end{itemize}
+    \subsubsection*{処理内容}
+      登録は利用者と選手を別々の操作として確定せず、一つの申請として処理を行う。
+      これは、選手行の作成に失敗した場合に再登録時のメール重複を防ぐ為である。
+      画面では重複メール以外の必須項目もまとめて検証し、修正箇所を一度に示す。
 
-\subsection*{M-02 ログインとログアウト}
-  \subsubsection*{入力する情報}
-  \subsubsection*{返す情報}
-  \subsubsection*{処理内容}
-  \subsubsection*{保存する際の条件}
-  \subsubsection*{エラー時の対応}
-  \subsubsection*{試験で確認すること}
+      メールの前後空白を除去し、ログインと同様に大文字・小文字の扱いで照合を行う。
+      表示名の重複は本人識別には使用せず、固定選手IDで区別する。
+      成功した登録の再読み込みでは登録処理を再実行せず、完了画面からログイン画面へと遷移する
 
-\subsection*{M-03 利用モードとプロフィール}
-  \subsubsection*{入力する情報}
-  \subsubsection*{返す情報}
-  \subsubsection*{処理内容}
-  \subsubsection*{保存する際の条件}
+    \subsubsection*{保存する際の条件}
+      開始時に利用者の保存件数が存在せず、メールアドレスが未使用である。
+      成功後は利用者の保存件数と選手の保存件数を各1行増やす。
+      片方の新規保存失敗時は両方とも行増加は行わない
+      入力失敗時はハッシュ生成とDB登録を実行しない
+      
   \subsubsection*{エラー時の対応}
-  \subsubsection*{試験で確認すること}
+      以下の場合は入力エラー(400)を返す
+      \begin{itemize}
+        \item 未入力
+        \item メール形式不正
+        \item 12文字未満
+        \item パスワードが一般的な語句
+        \item 本人情報との類似
+        \item パスワードが数字のみ
+        \item 確認用パスワードとの不一致
+      \end{itemize}
+      メール重複時は競合エラーを返す(404)
+    \subsubsection*{試験で確認すること}
+      M-01-T01 単体試験
+      前提・操作：新規メール、パスワードはT9!vR6#pL2@x、確認パスワードも同様
+      期待する結果：処理間で受け渡す情報に2種類の正ID。利用者の保存件数と選手の保存件数が各1行増え
+      平文パスワードがデータベースに存在しない。
 
-\subsection*{M-04 パスワード再設定申請}
-  \subsubsection*{入力する情報}
-  \subsubsection*{返す情報}
-  \subsubsection*{処理内容}
-  \subsubsection*{保存する際の条件}
-  \subsubsection*{エラー時の対応}
-  \subsubsection*{試験で確認すること}
+      M-01-T02 単体試験
+      前提・操作：同じメールの既存行あり。メール前後に空白・大文字を含む
+      期待する結果：登録済みメールとして競合を返す。行追加は行わない。
 
-\subsection*{M-05 パスワード更新}
-  \subsubsection*{入力する情報}
-  \subsubsection*{返す情報}
-  \subsubsection*{処理内容}
-  \subsubsection*{保存する際の条件}
-  \subsubsection*{エラー時の対応}
-  \subsubsection*{試験で確認すること}
+      M-01-T03 単体試験
+      前提・操作：11文字のT9!vR6#pL2@、また確認用パスワードを異なる内容にする
+      期待する結果：入力エラー。対応する項目ごとのエラーを返す。行追加は行わない。
 
-\subsection*{M-06 大会作成と編集}
-  \subsubsection*{入力する情報}
-  \subsubsection*{返す情報}
-  \subsubsection*{処理内容}
-  \subsubsection*{保存する際の条件}
-  \subsubsection*{エラー時の対応}
-  \subsubsection*{試験で確認すること}
+      M-01-T04 同時実行・保存の結合試験
+      前提・操作：利用者の保存後、選手の新規保存で例外を発生させる
+      期待する結果：例外をHTTP層まで伝達し500へ変換。利用者の保存件数も変更が取り消される。
 
-\subsection*{M-07 大会検索と一覧}
-  \subsubsection*{入力する情報}
-  \subsubsection*{返す情報}
-  \subsubsection*{処理内容}
-  \subsubsection*{保存する際の条件}
-  \subsubsection*{エラー時の対応}
-  \subsubsection*{試験で確認すること}
+      M-01-T05 同時事項・保存の結合試験
+      前提・操作：同一メールアドレスで2つの登録画面を並列実行
+      期待する結果：成功1件。競合エラー1件。利用者の保存件数、選手の保存件数=1。 DB統合試験で確認する。
 
-\subsection*{M-08 大会詳細と進行表示}
-  \subsubsection*{入力する情報}
-  \subsubsection*{返す情報}
-  \subsubsection*{処理内容}
-  \subsubsection*{保存する際の条件}
-  \subsubsection*{エラー時の対応}
-  \subsubsection*{試験で確認すること}
+  \subsection*{M-02 ログインとログアウト}
+    \subsubsection*{入力する情報}
+      \begin{itemize}
+        \item ログイン：メールアドレスとパスワード
+        \item ログアウト：現在のログイン状態
+        \item 接続元・現在時刻：要求の識別番号は、画面から任意に指定させずシステム側で取得する。
+      \end{itemize}
 
-\subsection*{M-09 大会参加登録}
-  \subsubsection*{入力する情報}
-  \subsubsection*{返す情報}
-  \subsubsection*{処理内容}
-  \subsubsection*{保存する際の条件}
-  \subsubsection*{エラー時の対応}
-  \subsubsection*{試験で確認すること}
+    \subsubsection*{返す情報}
+      \begin{itemize}
+        \item ログイン成功時には、利用者IDと利用できる画面の種類を返し、ログイン状態を再生成する。
+        \item ログアウト時は、現在のログイン状態を破棄し、ログイン画面へ返す。
+      \end{itemize}
 
-\subsection*{M-10 本人受付と例外修正}
-  \subsubsection*{入力する情報}
-  \subsubsection*{返す情報}
-  \subsubsection*{処理内容}
-  \subsubsection*{保存する際の条件}
-  \subsubsection*{エラー時の対応}
-  \subsubsection*{試験で確認すること}
+    \subsubsection*{処理内容}
+      認証成功時にはセッションを作り直してから入口を返す。
+      主催者の入り口へ移動できても、他人の大会の編集権限は付与されない
+      次の画面で必要な対象データを読み込む際に、その大会や試合に対する権限状況を再確認する。
 
-\subsection*{M-11 競技者の参加大会と試合情報}
-  \subsubsection*{入力する情報}
-  \subsubsection*{返す情報}
-  \subsubsection*{処理内容}
-  \subsubsection*{保存する際の条件}
-  \subsubsection*{エラー時の対応}
-  \subsubsection*{試験で確認すること}
+      失敗回数は正規化したメール単位と接続元単位の双方で管理し、成功時の解除条件を実装時に揃える。
+      ログアウト後にブラウザの「戻る」操作で画面が見えても、更新要求は認証エラーにする。
+      認証失敗の表示からアカウントの有無を判断できないようにする。
 
-\subsection*{M-12 組み合わせ作成と確定}
-  \subsubsection*{入力する情報}
-  \subsubsection*{返す情報}
-  \subsubsection*{処理内容}
-  \subsubsection*{保存する際の条件}
-  \subsubsection*{エラー時の対応}
-  \subsubsection*{試験で確認すること}
 
-\subsection*{M-13 試合結果の報告と承認}
-  \subsubsection*{入力する情報}
-  \subsubsection*{返す情報}
-  \subsubsection*{処理内容}
-  \subsubsection*{保存する際の条件}
-  \subsubsection*{エラー時の対応}
-  \subsubsection*{試験で確認すること}
+    \subsubsection*{保存する際の条件}
+      認証成功前にセッションへ利用者IDを設定しない。
+      5回目の失敗で15分の停止を記録し、その後の要求を要求回数の条件を超えた為待機を求めるようにする。
+      存在しないメールと停止アカウントの認証失敗文は同一。
+
+    \subsubsection*{エラー時の対応}
+      メール・パスワードの不一致と停止中アカウントは同一表示。
+      失敗を5回連続で繰り返すと15分の停止は本書の設計値である。
+      接続元とアカウントの両方を評価する。
+
+    \subsubsection*{試験で確認すること}
+      M-02-T01 単体試験
+      前提・操作：有効な利用者の正しい認証情報
+      期待する結果：利用者IDを返し、ログイン前とセッションキーが異なる。
+
+      M-02-T02 単体試験
+      前提・操作：誤パスワード/未登録メール/利用可能なアカウント＝いいえとする
+      期待する結果：いずれも認証失敗で同じ利用者向け文面。認証済みにしない。
+
+      M-02-T03 単体試験
+      前提・操作：5回連続失敗後、停止期限の1秒前に再要求
+      期待する結果：要求回数の上限を超えたため待機を求める。停止期限ちょうどでは再び認証判定へ進む。
+
+      M-02-T04 単体試験
+      前提・操作：有効なログイン状態からログアウト処理を実行
+      期待する結果：セッションを破棄。続く本人専用POSTは認証を通過しない。
+
+  \subsection*{M-03 利用モードとプロフィール}
+    \subsubsection*{入力する情報}
+      \begin{itemize}
+        \item 利用モード：競技者・主催者・観戦者から選択する
+        \item プロフィール更新：プレイヤー名 1~50文字、公開自己紹介0~2000文字。
+        \item アバターの色：青・緑・オレンジ・紫。更新する本人はログイン情報から決定する。
+      \end{itemize}
+
+    \subsubsection*{返す情報}
+      \begin{itemize}
+        \item 選んだモードの入口と、その利用者に関係する大会の一覧。
+        \item 更新後の選手ID・公開名・自己紹介・アバターの色。
+      \end{itemize}
+
+    \subsubsection*{処理内容}
+      役割は利用者を三つの別アカウントに分割する属性ではなく、表示する入口を選ぶ為の情報である。
+      競技者向けには本人の参加大会、主催者向けには所有大会、観戦者向けには公開大会とお気に入りを返す。
+      同じ利用者はこれらを切り替えられるようにする。
+
+      プロフィール編集では、変更を認める項目だけをフォームへ定義する。
+      利用者IDや主催者権限等の内部属性は更新対象に含めない。
+      アバター配色は固定選手IDに関連付けて保存し、マイページ・一覧・詳細で同じ色を使用する。
+      
+    \subsubsection*{保存する際の条件}
+      プロフィール更新で選手の保存件数・しきべつばんごうと選手の保存件数・利用者IDを変更しない。
+      モード切替は権限データを変更しない。
+      公開自己紹介のHTMLを実行可能な形で出力しない。
+
+    \subsubsection*{エラー時の対応}
+      未知のモードは入力エラー(400)とする。
+      他人のプロフィール編集は403とする。
+      表示名が変更されても過去の成績を切り離さず保持する。
+    
+    \subsubsection*{試験で確認すること}
+      M-03-T01 単体試験
+      前提・操作：操作する利用者=利用者1、主催者モード
+      期待する結果：利用者1が所有する大会のみを返す。他主催者の大会権限は変更しない。
+  
+      M-03-T02 単体試験
+      前提・操作：名前変更Sora→Sora2、同じ本人とする
+      期待する結果：識別番号と利用者IDは不変。公開名だけが変わる。
+
+      M-03-T03 単体試験
+      前提・操作：利用モード="admin"、またはアバターの色が列挙外
+      期待する結果：入力エラー。保存行の変更を行わない。
+
+      M-03-T04 単体試験
+      前提・操作：未ログインの利用者でプロフィールの更新処理
+      期待する結果：ログインが必要になる。データベースの更新を行わない。
+
+  \subsection*{M-04 パスワード再設定申請}
+    \subsubsection*{入力する情報}
+      \begin{itemize}
+        \item 再設定先のメールアドレス：1~256文字。
+        \item 同じメールアドレスと同じ接続元について、それぞれ1時間に3回まで申請可能とする。
+        \item 発行時刻と接続元の識別情報はシステム側で取得する。リンクの有効期限は発行から30分以内とする。
+      \end{itemize}
+
+    \subsubsection*{返す情報}
+      \begin{itemize}
+        \item 「登録済みの場合は再設定メールを送信しました」という共通の受付結果。
+        \item 登録の有無がわかる利用者IDや、再設定リンクの秘密情報は返さない。
+      \end{itemize}
+
+    \subsubsection*{処理内容}
+      メール形式の誤りは入力欄に返すが、形式が正しい場合は登録済みかどうかを問わず同じ受付を返す。
+      送信処理を要求応答から切り離すことで、メールサービスの処理時間の違いからアカウントの存在を推測されにくくする。
+
+      再設定要求を保存した後、メール送信用ジョブも同じトランザクションで登録する。
+      ジョブ作成に失敗した場合は要求だけを残さない。
+      要求行にはリンクの確認用秘密情報のダイジェストを保存し、送信用の原文は暗号化した一時データとして扱う。
+      送信前に期限と失効状態を再確認する。
+
+    \subsubsection*{保存する際の条件}
+      形式不正では照会・要求作成を行わない。
+      形式正常な未登録・利用停止・登録済みは同じ処理間で受け渡す情報。
+      登録済みのみ要求1件と送信ジョブ1件を同時に作成。
+      公開URLは設定済みサイトのURLを使用する、
+
+    \subsubsection*{エラー時の対応}
+      形式不正は入力エラー(400)を返す。
+      未登録・停止中は202を返す。
+      過剰申請は429を返す。
+      原文リンクの確認用秘密情報・完全な再設定URLはログへ残さない。
+
+    \subsubsection*{分岐と試験条件}
+    
+    \subsubsection*{試験で確認すること}
+
+  \subsection*{M-05 パスワード更新}
+    \subsubsection*{入力する情報}
+    \subsubsection*{返す情報}
+    \subsubsection*{処理内容}
+    \subsubsection*{保存する際の条件}
+    \subsubsection*{エラー時の対応}
+    \subsubsection*{試験で確認すること}
+
+  \subsection*{M-06 大会作成と編集}
+    \subsubsection*{入力する情報}
+    \subsubsection*{返す情報}
+    \subsubsection*{処理内容}
+    \subsubsection*{保存する際の条件}
+    \subsubsection*{エラー時の対応}
+    \subsubsection*{試験で確認すること}
+
+  \subsection*{M-07 大会検索と一覧}
+    \subsubsection*{入力する情報}
+    \subsubsection*{返す情報}
+    \subsubsection*{処理内容}
+    \subsubsection*{保存する際の条件}
+    \subsubsection*{エラー時の対応}
+    \subsubsection*{試験で確認すること}
+
+  \subsection*{M-08 大会詳細と進行表示}
+    \subsubsection*{入力する情報}
+    \subsubsection*{返す情報}
+    \subsubsection*{処理内容}
+    \subsubsection*{保存する際の条件}
+    \subsubsection*{エラー時の対応}
+    \subsubsection*{試験で確認すること}
+
+  \subsection*{M-09 大会参加登録}
+    \subsubsection*{入力する情報}
+    \subsubsection*{返す情報}
+    \subsubsection*{処理内容}
+    \subsubsection*{保存する際の条件}
+    \subsubsection*{エラー時の対応}
+    \subsubsection*{試験で確認すること}
+
+  \subsection*{M-10 本人受付と例外修正}
+    \subsubsection*{入力する情報}
+    \subsubsection*{返す情報}
+    \subsubsection*{処理内容}
+    \subsubsection*{保存する際の条件}
+    \subsubsection*{エラー時の対応}
+    \subsubsection*{試験で確認すること}
+
+  \subsection*{M-11 競技者の参加大会と試合情報}
+    \subsubsection*{入力する情報}
+    \subsubsection*{返す情報}
+    \subsubsection*{処理内容}
+    \subsubsection*{保存する際の条件}
+    \subsubsection*{エラー時の対応}
+    \subsubsection*{試験で確認すること}
+
+  \subsection*{M-12 組み合わせ作成と確定}
+    \subsubsection*{入力する情報}
+    \subsubsection*{返す情報}
+    \subsubsection*{処理内容}
+    \subsubsection*{保存する際の条件}
+    \subsubsection*{エラー時の対応}
+    \subsubsection*{試験で確認すること}
+
+  \subsection*{M-13 試合結果の報告と承認}
+    \subsubsection*{入力する情報}
+    \subsubsection*{返す情報}
+    \subsubsection*{処理内容}
+    \subsubsection*{保存する際の条件}
+    \subsubsection*{エラー時の対応}
+    \subsubsection*{試験で確認すること}
 
   \subsection*{M-14 大会進行と順位の更新}
 \begin{table}[htbp]
