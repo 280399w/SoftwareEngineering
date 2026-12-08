@@ -4,12 +4,12 @@
 
 \begin{table}[H]
   \centering
-  \begin{tabularx}{\linewidth}{|l|l|l|X|}
+  \begin{tabularx}{\linewidth}{|l|X|}
     \hline
     \rowcolor{tableblue}
     \multicolumn{1}{|c|}{対象} & \multicolumn{1}{c|}{規約} \\ \hline
-    Python & UTF-8、インデント4スペース。変数・関数・モジュールはsnake_case、クラスはPascalCase、定
-    数はUPPER_SNAKE_CASE。公開サービス関数は型注釈を付ける。  \\ \hline
+    Python & UTF-8、インデント4スペース。変数・関数・モジュールはsnake\_case、クラスはPascalCase、定
+    数はUPPER\_SNAKE\_CASE。公開サービス関数は型注釈を付ける。  \\ \hline
     Django & ViewはHTTP入出力、Formは入力検証、Serviceは更新処理、Selectorは参照処理に分離する。
     Modelには永続化制約を定義する。  \\ \hline
     HTML & 自動エスケープを維持し、ユーザー入力をsafeとして出力しない。更新フォームはPOSTとCSRFトークンを使用する。 \\ \hline
@@ -25,7 +25,7 @@
 変更はGitで管理し、別担当者が権限確認・入力境界・同時実行・個人情報露出をレビューする。マイ
 グレーションとアプリの変更を同じ変更単位で提出する。
 
-ログには request_id、module_id、操作利用者 ID、対象 ID、結果コード、処理時間を記録する。パス
+ログには request\_id、module\_id、操作利用者 ID、対象 ID、結果コード、処理時間を記録する。パス
 ワード、token、セッション ID、再設定 URL、カード情報、秘密鍵、メール本文の機密情報を記録しな
 い。
 

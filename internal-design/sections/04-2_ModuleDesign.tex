@@ -10,57 +10,57 @@ View→Form/Service/Selector→Modelとする。
     \rowcolor{tableblue}
     \multicolumn{1}{|c|}{ID} & \multicolumn{1}{c|}{モジュール} & \multicolumn{1}{c|}{実装単位} & \multicolumn{1}{c|}{外部設計} \\ \hline
     M-01 & アカウント登録 & accounts
-register_user & 3.2(a) \\ \hline
+register\_user & 3.2(a) \\ \hline
     M-02 & ログインとログアウト & accounts
-login_user & 4.1.1・5.3 \\ \hline
+login\_user & 4.1.1・5.3 \\ \hline
     M-03 & 利用モードとプロフィール & accounts
-get_home & 4 UI 設計・5.3 \\ \hline
+get\_home & 4 UI 設計・5.3 \\ \hline
     M-04 & パスワード再設定申請 & accounts
-request_reset & 3.2(e)・図 16 \\ \hline
+request\_reset & 3.2(e)・図 16 \\ \hline
     M-05 & パスワード更新 & accounts
-inspect_reset & 3.2(e)・図17・5.3 \\ \hline
+inspect\_reset & 3.2(e)・図17・5.3 \\ \hline
     M-06 & 大会作成と編集 & tournaments
-save_tournament & 3.1(a) \\ \hline
+save\_tournament & 3.1(a) \\ \hline
     M-07 & 大会検索と一覧 & tournaments
-search_tournaments & 3.1(b) \\ \hline
+search\_tournaments & 3.1(b) \\ \hline
     M-08 & 大会詳細と進行表示 & tournaments
-get_progress & 3.1(c)・4.1.3 \\ \hline
+get\_progress & 3.1(c)・4.1.3 \\ \hline
     M-09 & 大会参加登録 & entries
-register_entry & 3.2(b) \\ \hline
+register\_entry & 3.2(b) \\ \hline
     M-10 & 本人受付と例外修正 & entries
-check_in & 3.2(c)・5.3 \\ \hline
+check\_in & 3.2(c)・5.3 \\ \hline
     M-11 & 競技者の参加大会と試合情報 & entries
-get_my_tournaments & 3.2(d) \\ \hline
+get\_my\_tournaments & 3.2(d) \\ \hline
     M-12 & 組み合わせ作成と確定 & matches
-preview_bracket & 3.3(a) \\ \hline
+preview\_bracket & 3.3(a) \\ \hline
     M-13 & 試合結果の報告と承認 & matches
-report_result & 3.3(b) \\ \hline
+report\_result & 3.3(b) \\ \hline
     M-14 & 大会進行と順位の更新 & matches
-advance_locked & 3.3(c) \\ \hline
+advance\_locked & 3.3(c) \\ \hline
     M-15 & 試合状態の管理 & matches
-transition_match & 3.3(d) \\ \hline
+transition\_match & 3.3(d) \\ \hline
     M-16 & 配信情報と配信状態の登録 & matches
-save_stream & 3.3(e) \\ \hline
+save\_stream & 3.3(e) \\ \hline
     M-17 & 選手検索と履歴の表示 & spectators
-search_players & 3.4(a)(d) \\ \hline
+search\_players & 3.4(a)(d) \\ \hline
     M-18 & お気に入りの登録と一覧 & spectators
-add_favorite & 3.4(b) \\ \hline
+add\_favorite & 3.4(b) \\ \hline
     M-19 & お気に入り選手の追跡 & spectators
-get_tracking & 3.4(c) \\ \hline
+get\_tracking & 3.4(c) \\ \hline
     M-20 & 外部配信とアーカイブ案内 & spectators
-get_watch_links & 3.4(e) \\ \hline
+get\_watch\_links & 3.4(e) \\ \hline
     M-21 & 短尺動画の一覧と再生 & videos
-list_clips & 3.4(f) \\ \hline  
+list\_clips & 3.4(f) \\ \hline  
     M-22 & イベントメール通知 & notifications
-enqueue_notice & 3.5(a) \\ \hline  
+enqueue\_notice & 3.5(a) \\ \hline  
     M-23 & お気に入り選手の配信通知 & notifications
-enqueue_stream_started & 3.5(b) \\ \hline  
+enqueue\_stream\_started & 3.5(b) \\ \hline  
     M-24 & 料金プラン選択 & billing
-get_plan_options & 3.6(a)・図 49 \\ \hline  
+get\_plan\_options & 3.6(a)・図 49 \\ \hline  
     M-25 & 契約確認と申込 & billing
-create_quote & 3.6(b)・図 49 \\ \hline  
+create\_quote & 3.6(b)・図 49 \\ \hline  
     M-26 & 契約状況と適用判定 & billing
-list_contracts & 3.6(c)・図 50 \\ \hline  
+list\_contracts & 3.6(c)・図 50 \\ \hline  
   \end{tabularx}
 \end{table}
 
@@ -85,7 +85,7 @@ dto.py は型定義、forms.py は HTTP 入力、views.py は要求と応答の�
 セッションを操作する HTTP アダプタ境界も含む。
 
 L2 関数は HttpRequest を必要とする M-02 を除いて HTTP 応答を返さない。業務例外を上位へ伝え、View が
-400 等へ変換する。更新トランザクションはサービスが所有し、内部専用 advance_locked は呼出元のト
+400 等へ変換する。更新トランザクションはサービスが所有し、内部専用 advance\_locked は呼出元のト
 ランザクションを利用する。分担しても同じ更新を二重に確定しない。
 
 \subsection{用語と入力・出力の読み方}
@@ -95,7 +95,7 @@ L2 関数は HttpRequest を必要とする M-02 を除いて HTTP 応答を返�
 
 \begin{table}[H]
   \centering
-  \begin{tabularx}{\linewidth}{|l|l|l|X|}
+  \begin{tabularx}{\linewidth}{|l|X|}
     \hline
     \rowcolor{tableblue}
     \multicolumn{1}{|c|}{用語} & \multicolumn{1}{c|}{本書での意味} \\ \hline
@@ -129,7 +129,7 @@ L2 関数は HttpRequest を必要とする M-02 を除いて HTTP 応答を返�
 
 \begin{table}[H]
   \centering
-  \begin{tabularx}{\linewidth}{|l|l|l|X|}
+  \begin{tabularx}{\linewidth}{|l|l|X|}
     \hline
     \rowcolor{tableblue}
     \multicolumn{1}{|c|}{番号} & \multicolumn{1}{c|}{意味} & \multicolumn{1}{c|}{Play Lineでの例と対応} \\ \hline
@@ -243,17 +243,17 @@ SQL、秘密情報をそのまま利用者へ表示しない。画面では再�
 
 \begin{table}[H]
   \centering
-  \begin{tabularx}{\linewidth}{|l|l|l|X|}
+  \begin{tabularx}{\linewidth}{|l|X|}
     \hline
     \rowcolor{tableblue}
     \multicolumn{1}{|c|}{識別子} & \multicolumn{1}{c|}{試験データ} \\ \hline
-    利用者 1／選手 11 & Sora。メール sora@example.com。氏名とプレイヤー名はパスワードの類似確認試験用にも設定する。 \\ \hline
+    利用者 1／選手 11 & Sora。メール \texttt{sora@example.com}。氏名とプレイヤー名はパスワードの類似確認試験用にも設定する。 \\ \hline
     利用者 2／選手 12 & Ren。Soraの対戦相手。 \\ \hline
     利用者 3 & 大会 10 の主催者。一般利用者であり、システム管理者ではない。 \\ \hline
     利用者 4 & 観戦者。大会10の主催者権限はない。 \\ \hline
     大会 10 & 公開、シングルエリミネーション、定員 32、主催者 3。期間は基準時刻を含む参加受付、開催は基準時刻より後とする。 \\ \hline
     試合 100 & 大会10の試合。Sora と Ren の 2 枠、進行中、更新番号3。結果報告・承認はこの試合を初期値とする。 \\ \hline
-    正常パスワード & T9!vR6#pL2@x。12 コードポイント。一般的語句・氏名・メールとの類似に該当しないことを基準環境で確認する。 \\ \hline
+    正常パスワード & \texttt{\detokenize{T9!vR6#pL2@x}}。12 コードポイント。一般的語句・氏名・メールとの類似に該当しないことを基準環境で確認する。 \\ \hline
   \end{tabularx}
 \end{table}
 
