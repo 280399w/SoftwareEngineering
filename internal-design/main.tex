@@ -20,6 +20,29 @@
 
 \definecolor{tableblue}{rgb}{0.8, 0.9, 1.0}
 
+\newcommand{\DBTable}[4]{%
+  \section{データ定義 #1}
+  \subsubsection*{#2}
+  \begin{table}[H]
+    \centering
+    \begin{tabularx}{\linewidth}{|l|l|l|X|}
+      \hline
+      \rowcolor{tableblue}
+      \multicolumn{1}{|c|}{カラム名} &
+      \multicolumn{1}{c|}{物理型} &
+      \multicolumn{1}{c|}{制約} &
+      \multicolumn{1}{c|}{用途} \\ \hline
+      #3
+    \end{tabularx}
+  \end{table}
+  \subsubsection*{制約と実装規約}
+  #4
+}
+
+\usepackage{longtable}
+\usepackage{booktabs}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
 % --- タイトル設定 ---
 \title{プロジェクト提案書}
 \author{}
