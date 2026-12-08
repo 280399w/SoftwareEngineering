@@ -4,17 +4,17 @@
 %図10
 \begin{table}[H]
   \centering
-  \begin{tabularx}{\linewidth}{|l|l|l|X|}
+  \begin{tabularx}{\linewidth}{|l|X|}
     \hline
     \rowcolor{tableblue}
     \multicolumn{1}{|c|}{追加の関係} & \multicolumn{1}{c|}{用途} \\ \hline
-    users\rightarrow password_reset_requests & 1:N 再設定要求の消費と失効  \\ \hline
-    users \rightarrow notification_jobs \rightarrow notifications & 送信待ちと結果履歴 \\ \hline
-    users/tournaments \rightarrow contract_quotes & 申込前の金額・期間・所有者の固定 \\ \hline
-    申込キー \rightarrow payment_events & 外部決済通知の重複除去 \\ \hline
-    matches/users \rightarrow match_result_logs & 得点・承認・修正の監査履歴  \\ \hline
-    plans \rightarrow user_subscriptions & 1:N 月額契約  \\ \hline
-    tournaments \rightarrow tournament_contracts & 1:N 大会の契約明細 \\ \hline
+    users\rightarrow password\_reset\_requests & 1:N 再設定要求の消費と失効  \\ \hline
+    users \rightarrow notification\_jobs \rightarrow notifications & 送信待ちと結果履歴 \\ \hline
+    users/tournaments \rightarrow contract\_quotes & 申込前の金額・期間・所有者の固定 \\ \hline
+    申込キー \rightarrow payment\_events & 外部決済通知の重複除去 \\ \hline
+    matches/users \rightarrow match\_result\_logs & 得点・承認・修正の監査履歴  \\ \hline
+    plans \rightarrow user\_subscriptions & 1:N 月額契約  \\ \hline
+    tournaments \rightarrow tournament\_contracts & 1:N 大会の契約明細 \\ \hline
   \end{tabularx}
 \end{table}
 PKは主キー、FKは外部キー、UQは一意制約、NULL可は未設定可能を示す。「追加」「変更」は外部設計に対する本書の具体化である。FKは原則PROTECTとし履歴を消さない。お気に入り等の一時関係の削除はサービス経由で行う。
@@ -45,7 +45,7 @@ PKは主キー、FKは外部キー、UQは一意制約、NULL可は未設定可�
   \end{tabularx}
 \end{table}
 \subsubsection*{制約と実装規約}
-AbstractBaseUserとPermissionsMixinを使用する設計案。USERNAME\_FIELD\=email。Django標準の権限中間表はマイグレーションで生成する。
+AbstractBaseUserとPermissionsMixinを使用する設計案。USERNAME\_FIELD=email。Django標準の権限中間表はマイグレーションで生成する。
 
 共通規則　日時はUTCのDATETIME(6)で保存する。金額・得点・件数の境界はアプリで検証し、可能なものはDB制約も設定する。IDは外部入力を信用せず、対象と利用者の関係を照会してから操作する。
 
@@ -138,7 +138,7 @@ INDEX(is\_public,status,event\_date,id)、INDEX(organizer\_id,event\_date)。受
   \end{tabularx}
 \end{table}
 \subsubsection*{制約と実装規約}
-UQ1(tournament\_id,player\_id)。INDEX(tournament\_id,status,is\_checked\_in)。キャンセルは同一行を残す。is\_checked\_in\=falseではchecked\_in\_at\=NULL。
+UQ1(tournament\_id,player\_id)。INDEX(tournament\_id,status,is\_checked\_in)。キャンセルは同一行を残す。is\_checked\_in=falseではchecked\_in\_at=NULL。
 共通規則　日時はUTCのDATETIME(6)で保存する。金額・得点・件数の境界はアプリで検証し、可能なものはDB制約も設定する。IDは外部入力を信用せず、対象と利用者の関係を照会してから操作する。
 
 
@@ -200,7 +200,7 @@ UQ1(tournament\_id,player\_id)。INDEX(tournament\_id,status,is\_checked\_in)。
 UQ1(bracket\_id,round\_number,match\_number)。INDEX(bracket\_id,status,scheduled\_time)。不戦勝はbyeを内部状態として追加する。自己参照と次枠番号を同時に設定する。
 共通規則　日時はUTCのDATETIME(6)で保存する。金額・得点・件数の境界はアプリで検証し、可能なものはDB制約も設定する。IDは外部入力を信用せず、対象と利用者の関係を照会してから操作する。
 
-\section{データ定義　match_participants}
+\section{データ定義　match\_participants}
 \subsubsection*{試合競技者}
 \begin{table}[H]
   \centering
@@ -227,7 +227,7 @@ UQ1(bracket\_id,round\_number,match\_number)。INDEX(bracket\_id,status,schedule
 UQ1(match\_id,player\_id)、UQ2(match\_id,position\_num)。未確定の選手枠は選手IDの仮値を入れず行未作成で表す。
 共通規則　日時はUTCのDATETIME(6)で保存する。金額・得点・件数の境界はアプリで検証し、可能なものはDB制約も設定する。IDは外部入力を信用せず、対象と利用者の関係を照会してから操作する。
 
-\section{データ定義　favorite_players}
+\section{データ定義　favorite\_players}
 \subsubsection*{お気に入り選手}
 \begin{table}[H]
   \centering
@@ -278,7 +278,7 @@ UQ1(user\_id,player\_id)。配信通知用にINDEX(player\_id,user\_id)。解除
 送信失敗時はsent\_at=NULL。再設定メールのtokenとURLはcontentへ保存しない。詳細な試行管理はnotification\_jobsを使用する。
 共通規則　日時はUTCのDATETIME(6)で保存する。金額・得点・件数の境界はアプリで検証し、可能なものはDB制約も設定する。IDは外部入力を信用せず、対象と利用者の関係を照会してから操作する。
 
-\section{データ定義　checkin_logs}
+\section{データ定義　checkin\_logs}
 \subsubsection*{主催者の受付修正履歴}
 \begin{table}[H]
   \centering
@@ -359,7 +359,7 @@ INDEX(is\_published,genre,published\_at,id)。公開ファイルの配信場所�
 人数無制限はmax\_players\=NULLで表す。他種別でもNULLとなるためplan\_typeを必ず併用する。契約済みの価格はマスタ更新で変えない。
 共通規則　日時はUTCのDATETIME(6)で保存する。金額・得点・件数の境界はアプリで検証し、可能なものはDB制約も設定する。IDは外部入力を信用せず、対象と利用者の関係を照会してから操作する。
 
-\section{データ定義　tournament_contracts}
+\section{データ定義　tournament\_contracts}
 \subsubsection*{大会契約明細}
 \begin{table}[H]
   \centering
@@ -393,45 +393,25 @@ UQ1(application\_key,plan\_id)。人数別1明細と任意の配信掲載1明細
 共通規則　日時はUTCのDATETIME(6)で保存する。金額・得点・件数の境界はアプリで検証し、可能なものはDB制約も設定する。IDは外部入力を信用せず、対象と利用者の関係を照会してから操作する。
 
 \DBTable{user\_subscriptions}{アカウント月額契約}{
-
 id & INT & PK & 自動採番 \\ \hline
-
 user\_id & INT & FK・必須 & users.id \\ \hline
-
 plan\_id & INT & FK・必須 & plans.id、monthlyのみ \\ \hline
-
 price & INT & 必須 & 契約時の月額料金 \\ \hline
-
 status & VARCHAR(20) & 必須 & applied/active/cancelled/expired \\ \hline
-
 payment\_method & VARCHAR(30) & NULL可 & 支払方式 \\ \hline
-
 transaction\_id & VARCHAR(255) & NULL可 & 外部取引ID \\ \hline
-
 started\_at & DATETIME(6) & 必須 & 適用開始日時 \\ \hline
-
 expires\_at & DATETIME(6) & 必須 & 適用終了日時、排他的 \\ \hline
-
 payment\_status & VARCHAR(20) & 追加・必須 & unpaid/paid/cancelled \\ \hline
-
 application\_key & CHAR(36) & 追加・UQ・必須 & 申込要求キー \\ \hline
-
 cancel\_at\_period\_end & BOOLEAN & 追加・必須 & 初期値false \\ \hline
-
 version & INT & 追加・必須 & 競合検出用 \\ \hline
-
 }{
-
 INDEX(user\_id, status, expires\_at)を設定する。
-
 利用中の条件は、決済済みかつ
-
 started\_at $\leq$ 現在時刻 $<$ expires\_atとする。
-
 初版は自動更新なしの1か月単位とする設計案である。
-
 解約時も支払済み期間の終了までは適用する。
-
 }
 
 %--------------------------------------------------
@@ -441,33 +421,19 @@ started\_at $\leq$ 現在時刻 $<$ expires\_atとする。
 %--------------------------------------------------
 
 \DBTable{password\_reset\_requests}{再設定要求（内部追加）}{
-
 id & CHAR(36) & PK & 予測困難な要求ID \\ \hline
-
 user\_id & INT & FK・必須 & users.id \\ \hline
-
 token\_hash & CHAR(64) & 必須 & 標準tokenのダイジェスト \\ \hline
-
 created\_at & DATETIME(6) & 必須 & 発行日時 \\ \hline
-
 expires\_at & DATETIME(6) & 必須 & 発行から30分後 \\ \hline
-
 used\_at & DATETIME(6) & NULL可 & 成功した消費日時 \\ \hline
-
 invalidated\_at & DATETIME(6) & NULL可 & 失効日時 \\ \hline
-
 }{
-
 標準PasswordResetTokenGeneratorを併用する。
-
 リンクはrequest\_id、uid、tokenで構成し、
-
 原文tokenは永続化しない。
-
 新規申請だけで既存要求を無効にせず、
-
 成功更新時に他の要求を失効させる。
-
 }
 
 %--------------------------------------------------
@@ -477,43 +443,24 @@ invalidated\_at & DATETIME(6) & NULL可 & 失効日時 \\ \hline
 %--------------------------------------------------
 
 \DBTable{notification\_jobs}{送信待ちジョブ（内部追加）}{
-
 id & INT & PK & 自動採番 \\ \hline
-
 user\_id & INT & FK・必須 & users.id \\ \hline
-
 event\_key & VARCHAR(255) & UQ・必須 & イベントと宛先の一意キー \\ \hline
-
 notice\_type & VARCHAR(50) & 必須 & 通知種別 \\ \hline
-
 payload & JSON & 必須 & ID・引数・暗号化送信データ \\ \hline
-
 status & VARCHAR(20) & 必須 & pending/processing/sent/failed \\ \hline
-
 attempt\_count & INT & 必須 & 初期値0 \\ \hline
-
 next\_attempt\_at & DATETIME(6) & 必須 & 次回実行時刻 \\ \hline
-
 locked\_until & DATETIME(6) & NULL可 & ワーカーロック期限 \\ \hline
-
 created\_at & DATETIME(6) & 必須 & 作成時刻 \\ \hline
-
 }{
-
 パスワード再設定メールのtokenは、
-
 送信専用鍵で認証付き暗号化を行いpayloadへ一時保存する。
-
 送信前にも要求の期限・消費状態を確認し、
-
 期限切れの場合は再送しない。
-
 送信成功または再試行終了時に暗号文を削除する。
-
 平文tokenはDB・ログへ保存しない。
-
 INDEX(status, next\_attempt\_at)を設定する。
-
 }
 
 %--------------------------------------------------
@@ -523,35 +470,20 @@ INDEX(status, next\_attempt\_at)を設定する。
 %--------------------------------------------------
 
 \DBTable{contract\_quotes}{契約見積（内部追加）}{
-
 id & CHAR(36) & PK & 見積ID \\ \hline
-
 user\_id & INT & FK・必須 & users.id \\ \hline
-
 tournament\_id & INT & FK・NULL可 & 大会契約時のみ \\ \hline
-
 contract\_type & VARCHAR(20) & 必須 & tournament/monthly \\ \hline
-
 snapshot & JSON & 必須 & 明細・マスタversion・範囲・期間 \\ \hline
-
 total\_yen & INT & 必須 & 円単位の合計金額 \\ \hline
-
 expires\_at & DATETIME(6) & 必須 & 作成から15分後 \\ \hline
-
 consumed\_at & DATETIME(6) & NULL可 & 申込での使用時刻 \\ \hline
-
 application\_key & CHAR(36) & UQ・NULL可 & 確定した申込キー \\ \hline
-
 }{
-
 期間・金額・対象はサーバ側で生成する。
-
 人数別プランと配信掲載プランは同じ大会見積とし、
-
 月額契約は別見積とする。
-
 見積期限と再送要求の扱いはM-25に従う。
-
 }
 
 %--------------------------------------------------
@@ -561,37 +493,21 @@ application\_key & CHAR(36) & UQ・NULL可 & 確定した申込キー \\ \hline
 %--------------------------------------------------
 
 \DBTable{payment\_events}{決済イベント（内部追加）}{
-
 id & INT & PK & 自動採番 \\ \hline
-
 provider & VARCHAR(50) & 必須・UQ1 & 決済サービス識別子 \\ \hline
-
 event\_id & VARCHAR(255) & 必須・UQ1 & 外部イベントID \\ \hline
-
 application\_key & CHAR(36) & 必須 & 申込キー \\ \hline
-
 transaction\_id & VARCHAR(255) & 必須 & 外部取引ID \\ \hline
-
 amount\_yen & INT & 必須 & 確定金額 \\ \hline
-
 event\_type & VARCHAR(30) & 必須 & paid/failed/cancelled \\ \hline
-
 processed\_at & DATETIME(6) & NULL可 & 処理成功時刻 \\ \hline
-
 received\_at & DATETIME(6) & 必須 & 受信時刻 \\ \hline
-
 }{
-
 UQ1(provider, event\_id)を設定する。
-
 署名検証後にイベントを記録し、
-
 金額・通貨・対象を照合する。
-
 カード番号、セキュリティコード、
-
 認証秘密情報は保存しない。
-
 }
 
 %--------------------------------------------------
@@ -601,33 +517,19 @@ UQ1(provider, event\_id)を設定する。
 %--------------------------------------------------
 
 \DBTable{match\_result\_logs}{結果変更履歴（内部追加）}{
-
 id & INT & PK & 自動採番 \\ \hline
-
 match\_id & INT & FK・必須 & matches.id \\ \hline
-
 operated\_by & INT & FK・必須 & users.id \\ \hline
-
 action & VARCHAR(30) & 必須 & report/approve/reject/correct \\ \hline
-
 before\_data & JSON & 必須 & 変更前の得点・勝敗・状態 \\ \hline
-
 after\_data & JSON & 必須 & 変更後の得点・勝敗・状態 \\ \hline
-
 reason & TEXT & NULL可 & 修正・依頼時の理由 \\ \hline
-
 operated\_at & DATETIME(6) & 必須 & 操作時刻 \\ \hline
-
 }{
-
 INDEX(match\_id, operated\_at)を設定する。
-
 通常報告・承認も追記する。
-
 確定済み結果の訂正理由と、
-
 下流試合への影響を追跡できるようにする。
-
 }
 
 %--------------------------------------------------
@@ -637,35 +539,20 @@ INDEX(match\_id, operated\_at)を設定する。
 %--------------------------------------------------
 
 \DBTable{rate\_limits}{回数制限（内部追加）}{
-
 key\_hash & CHAR(64) & PK & 用途・アカウント・接続元のHMACキー \\ \hline
-
 request\_count & INT & 必須 & 時間枠内の要求回数、初期値0 \\ \hline
-
 window\_started\_at & DATETIME(6) & 必須 & 最初の要求時刻 \\ \hline
-
 blocked\_until & DATETIME(6) & NULL可 & ログイン停止期限 \\ \hline
-
 updated\_at & DATETIME(6) & 必須 & 最終更新時刻 \\ \hline
-
 }{
-
 atomic内で行をget/createし、
-
 既存行はselect\_for\_updateでロックする。
-
 初回作成時の一意制約競合は再読込する。
-
 固定時間枠を過ぎた場合はカウントを初期化する。
-
 loginは失敗時のみ加算し、5回目で15分停止する。
-
 resetは形式が正常な要求を全て加算し、
-
 3回/60分までとする。
-
 生のメールアドレスとIPアドレスは保存しない。
-
 }
 
 \subsection{共通規則}
