@@ -13,8 +13,12 @@
 }
 \usepackage{pgf-pie}
 \usepackage{pgfplots}
+\usepackage{tabularx}
+\usepackage[table]{xcolor}
 \pgfplotsset{compat=1.18}
 \usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+
+\definecolor{tableblue}{rgb}{0.8, 0.9, 1.0}
 
 % --- タイトル設定 ---
 \title{プロジェクト提案書}
@@ -66,7 +70,8 @@
 \input{sections/02_SystmOverview.tex} % システム概要
 \input{sections/03_Environment.tex} % 環境
 \input{sections/04_CodingStandard.tex} % コーディング規約
-\input{sections/05_ModuleDesign.tex}  % モジュール設計
+\input{sections/04-2_ModuleDesign.tex} % モジュール設計
+\input{sections/05_Processing and testing by function.tex}  %機能ごとの処理と試験
 \input{sections/06_DatabaseDesign.tex}  % データベース設計
 \input{sections/07_HTTPInterface.tex} % HTTPインタフェース
 \input{sections/08_StateTransition.tex} % 状態遷移と同時更新
