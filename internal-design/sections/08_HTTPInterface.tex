@@ -6,59 +6,72 @@ GETリクエストは画面表示およびデータ参照に使用し、デー�
 POSTリクエストにはDjangoのCSRF保護を適用する。
 
 HTMLフォームによるPOST処理が成功した場合は、原則としてHTTPステータス303（See Other）を返し、
-処理結果を表示する画面へリダイレクトする。これにより、ブラウザーの再読み込みによるPOSTの再送信を防止する。
+処理結果を表示する画面へリダイレクトする。
+これにより、ブラウザの再読み込みによるPOSTの再送信を防止する。
 一方、非同期JSON通信ではリダイレクトを前提とせず、処理結果に応じた2xxまたは4xx等のHTTPステータスとJSON本文を返す。
 HTML画面とJSON通信のいずれも、同一のサービス層を呼び出し、業務ルールが二重実装にならないようにする。
 
 \subsection{エンドポイント一覧}
-表中の「モジュールID」は、当該処理を担当する機能群を示す。同じIDが複数行に現れる場合は、
-同一機能群に属する複数のエンドポイントを表す。
+表\ref{tab:http_endpoints}中の「モジュールID」は、当該処理を担当する機能群を示す。
+同じIDが複数行に現れる場合は、同一機能群に属する複数のエンドポイントを表す。
 
 \small
 \begin{longtable}{L{0.13\textwidth} L{0.39\textwidth} L{0.20\textwidth} L{0.22\textwidth}}
-\toprule
-\textbf{モジュールID} & \textbf{メソッド・ルート} & \textbf{主な入力} & \textbf{主な結果・エラー} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{モジュールID} & \textbf{メソッド・ルート} & \textbf{主な入力} & \textbf{主な結果・エラー} \\
-\midrule
-\endhead
-M-01 & POST \texttt{/accounts/register/} & 登録情報 & 登録完了／400・409 \\
-M-02 & POST \texttt{/accounts/login/} & メールアドレス・パスワード & セッション開始／401・429 \\
-M-02 & POST \texttt{/accounts/logout/} & CSRFトークン & ログアウト後、S-01へ遷移 \\
-M-03 & POST \texttt{/accounts/profile/} & 公開プロフィール情報 & プロフィール更新／400・403 \\
-M-04 & POST \texttt{/accounts/password-reset/} & メールアドレス & 受付結果を表示／400・429 \\
-M-05 & GET・POST \texttt{/accounts/reset/<request\_id>/} & GET：再設定トークン、POST：新パスワード & GET：再設定画面、POST：設定完了／400・410 \\
-M-06 & POST \texttt{/tournaments/create/} & 大会情報 & 新規作成／400 \\
-M-06 & POST \texttt{/tournaments/<id>/edit/} & 大会情報・version & 更新／400・403・409 \\
-M-07 & GET \texttt{/tournaments/} & 検索条件・page & 大会一覧／200 \\
-M-08 & GET \texttt{/tournaments/<id>/} & 大会ID & 大会概要・進行状況／404 \\
-M-09 & POST \texttt{/tournaments/<id>/entries/} & 参加者情報（本人情報は認証済みユーザーから取得） & 参加登録／409 \\
-M-10 & POST \texttt{/entries/<id>/check-in/} & 本人情報・version & 受付状態更新／403・409 \\
-M-10 & POST \texttt{/entries/<id>/correct-check-in/} & 状態・理由・version & 受付修正履歴／403・409 \\
-M-11 & GET \texttt{/accounts/tournaments/} & 認証済みユーザー & 本人の大会・試合一覧 \\
-\midrule
-M-12 & POST \texttt{/tournaments/<id>/bracket/} & プレビュー結果・確定要求 & 組合せプレビュー／確定結果 \\
-M-13 & POST \texttt{/matches/<id>/result/} & 得点・version & 結果報告／400・403・409 \\
-M-13 & POST \texttt{/matches/<id>/approve/} & version & 結果承認／403・409 \\
-M-13 & POST \texttt{/matches/<id>/revision/} & 修正理由・version & 修正依頼／403・409 \\
-M-14 & 内部呼出し \texttt{advance\_locked(ctx, match\_id, version)} & 確定対象の試合情報 & 次試合への進行結果 \\
-M-15 & POST \texttt{/matches/<id>/state/} & 変更先状態・version & 状態変更／400・403・409 \\
-M-16 & POST \texttt{/matches/<id>/stream/} & 配信URL・配信状態 & 配信情報更新／400・403 \\
-M-17 & GET \texttt{/players/}・\texttt{/players/<id>/} & 検索語・固定ID & 選手一覧・詳細 \\
-M-18 & POST \texttt{/favorites/}・\texttt{/favorites/<id>/remove/} & 対象固定ID & お気に入り登録・解除／403・409 \\
-M-19 & GET \texttt{/players/<id>/tracking/} & 大会ID & 選手の追跡情報 \\
-M-20 & GET \texttt{/tournaments/<id>/watch/} & 大会ID・試合ID & 観戦情報 \\
-M-21 & GET \texttt{/videos/}・\texttt{/videos/<id>/} & ジャンル・動画ID & 動画一覧・詳細 \\
-M-22/M-23 & 管理コマンド \texttt{dispatch\_notifications} & 実行時刻・処理対象 & 通知送信結果・処理件数 \\
-M-24 & GET・POST \texttt{/billing/plans/} & 契約種別・対象・プラン & プラン一覧・選択結果 \\
-M-25 & POST \texttt{/billing/quotes/}・\texttt{/billing/apply/} & 選択情報・見積ID・要求キー & 見積結果・申込受付結果 \\
-M-26 & GET \texttt{/billing/contracts/} & 認証済みユーザー・対象大会 & 本人の契約一覧 \\
-決済連携 & POST \texttt{/billing/webhooks/<provider>/} & 署名付き決済イベント & イベント受付・処理結果 \\
-\bottomrule
+    \caption{エンドポイント一覧}
+    \label{tab:http_endpoints} \\
+    \toprule
+    \textbf{モジュールID} & \textbf{メソッド・ルート} & \textbf{主な入力} & \textbf{主な結果・エラー} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{モジュールID} & \textbf{メソッド・ルート} & \textbf{主な入力} & \textbf{主な結果・エラー} \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    M-01 & \texttt{POST /accounts/register/} & 登録情報 & 登録完了／400・409 \\
+    M-02 & \texttt{POST /accounts/login/} & メールアドレス・パスワード & セッション開始／401・429 \\
+    M-02 & \texttt{POST /accounts/logout/} & CSRFトークン & ログアウト後、S-01へ遷移 \\
+    M-03 & \texttt{POST /accounts/profile/} & 公開プロフィール情報 & プロフィール更新／400・403 \\
+    M-04 & \texttt{POST /accounts/password-reset/} & メールアドレス & 受付結果を表示／400・429 \\
+    M-05 & \texttt{GET /accounts/reset/<request\_id>/} & 再設定トークン & 再設定画面／400・410 \\
+    M-05 & \texttt{POST /accounts/reset/<request\_id>/} & 新パスワード & 設定完了／400・410 \\
+    M-06 & \texttt{POST /tournaments/create/} & 大会情報 & 新規作成／400 \\
+    M-06 & \texttt{POST /tournaments/<id>/edit/} & 大会情報・\texttt{version} & 更新／400・403・409 \\
+    M-07 & \texttt{GET /tournaments/} & 検索条件・\texttt{page} & 大会一覧／200 \\
+    M-08 & \texttt{GET /tournaments/<id>/} & 大会ID & 大会概要・進行状況／404 \\
+    M-09 & \texttt{POST /tournaments/<id>/entries/} & 参加者情報（本人情報は認証済みユーザーから取得） & 参加登録／409 \\
+    M-10 & \texttt{POST /entries/<id>/check-in/} & 本人情報・\texttt{version} & 受付状態更新／403・409 \\
+    M-10 & \texttt{POST /entries/<id>/correct-check-in/} & 状態・理由・\texttt{version} & 受付修正履歴／403・409 \\
+    M-11 & \texttt{GET /accounts/tournaments/} & 認証済みユーザー & 本人の大会・試合一覧 \\
+    M-12 & \texttt{POST /tournaments/<id>/bracket/} & プレビュー結果・確定要求 & 組合せプレビュー／確定結果 \\
+    M-13 & \texttt{POST /matches/<id>/result/} & 得点・\texttt{version} & 結果報告／400・403・409 \\
+    M-13 & \texttt{POST /matches/<id>/approve/} & \texttt{version} & 結果承認／403・409 \\
+    M-13 & \texttt{POST /matches/<id>/revision/} & 修正理由・\texttt{version} & 修正依頼／403・409 \\
+    % M-14 & 内部呼出し \texttt{advance\_locked(ctx, match\_id, version)} & 確定対象の試合情報 & 次試合への進行結果 \\
+    M-15 & \texttt{POST /matches/<id>/state/} & 変更先状態・\texttt{version} & 状態変更／400・403・409 \\
+    M-16 & \texttt{POST /matches/<id>/stream/} & 配信URL・配信状態 & 配信情報更新／400・403 \\
+    M-17 & \texttt{GET /players/}・\texttt{GET /players/<id>/} & 検索語・固定ID & 選手一覧・詳細 \\
+    M-18 & \texttt{POST /favorites/}・\texttt{POST /favorites/<id>/remove/} & 対象固定ID & お気に入り登録・解除／403・409 \\
+    M-19 & \texttt{GET /players/<id>/tracking/} & 大会ID & 選手の追跡情報 \\
+    M-20 & \texttt{GET /tournaments/<id>/watch/} & 大会ID・試合ID & 観戦情報 \\
+    M-21 & \texttt{GET /videos/}・\texttt{GET /videos/<id>/} & ジャンル・動画ID & 動画一覧・詳細 \\
+    % M-22/M-23 & 管理コマンド \texttt{dispatch\_notifications} & 実行時刻・処理対象 & 通知送信結果・処理件数 \\
+    M-24 & \texttt{GET /billing/plans/} & 契約種別・対象 & プラン一覧 \\
+    M-24 & \texttt{POST /billing/plans/} & 契約種別・対象・プラン & プラン選択結果 \\
+    M-25 & \texttt{POST /billing/quotes/}・\texttt{POST /billing/apply/} & 選択情報・見積ID・要求キー & 見積結果・申込受付結果 \\
+    M-26 & \texttt{GET /billing/contracts/} & 認証済みユーザー・対象大会 & 本人の契約一覧 \\
+    決済連携 & \texttt{POST /billing/webhooks/<provider>/} & 署名付き決済イベント & イベント受付・処理結果 \\
 \end{longtable}
 \normalsize
+
+なお、以下のモジュールは公開HTTPエンドポイントを持たない内部処理またはバッチ処理として起動する。
+\begin{itemize}
+    \item M-14（勝者進出）：試合結果確定時の内部呼出し \texttt{advance\_locked(ctx, match\_id, version)} により実行する。
+    \item M-22/M-23（通知生成・送信）：定期実行の管理コマンド \texttt{dispatch\_notifications} により起動する。
+\end{itemize}
 
 \subsection{入力検証・認可}
 すべての更新系エンドポイントでは、サーバー側で入力値の形式、必須項目、文字数、値域および相互依存関係を検証する。
@@ -66,33 +79,41 @@ M-26 & GET \texttt{/billing/contracts/} & 認証済みユーザー・対象大�
 また、対象IDを受け取る処理では、ログイン状態の確認に加えて、対象データに対する操作権限を毎回確認する。
 ユーザーIDや本人情報は、原則としてリクエスト本文の値を信用せず、認証済みセッションから取得する。
 
-更新処理では、クライアントが送信した\texttt{version}とデータベース上の最新versionを比較する。
+更新処理では、クライアントが送信した\texttt{version}とデータベース上の最新\texttt{version}を比較する。
 一致しない場合は更新を行わず、HTTP 409（Conflict）を返す。
-なお、versionを使用しない参照処理にはこの比較を適用しない。
+なお、\texttt{version}を使用しない参照処理にはこの比較を適用しない。
 
 \subsection{共通エラー応答}
 JSON通信では、エラー時に次の項目を含むJSONを返す。
 \begin{itemize}
-  \item \texttt{code}：機械判定可能なエラーコード
-  \item \texttt{message}：利用者向けの説明
-  \item \texttt{field\_errors}：入力項目ごとのエラー（該当する場合）
-  \item \texttt{request\_id}：問い合わせ・ログ追跡用ID
+    \item \texttt{code}：機械判定可能なエラーコード
+    \item \texttt{message}：利用者向けの説明
+    \item \texttt{field\_errors}：入力項目ごとのエラー（該当する場合）
+    \item \texttt{request\_id}：問い合わせ・ログ追跡用ID
 \end{itemize}
 HTML通信では、同じエラー分類に対応する画面を表示し、必要に応じて入力画面へ戻す。
 内部例外の内容、認証情報、トークン、決済事業者から受け取った機密情報は利用者向け応答に含めない。
+共通で使用するHTTPステータスコードを表\ref{tab:http_status_codes}に示す。
 
-\begin{longtable}{L{0.13\textwidth} L{0.78\textwidth}}
-\toprule
-\textbf{HTTPステータス} & \textbf{用途} \\
-\midrule
-400 & 入力値の形式不正、必須項目不足、業務上許可されない値 \\
-401 & 未認証、または認証情報が無効 \\
-403 & 認証済みだが対象操作の権限がない \\
-404 & 対象データが存在しない、または公開対象ではない \\
-409 & version競合、二重登録など現在の状態と要求が衝突 \\
-410 & 有効期限切れ、または使用済みの再設定リンク \\
-429 & レート制限超過 \\
-500 & 想定外の内部エラー \\
-503 & 一時的なサービス利用不可、外部連携の一時停止 \\
-\bottomrule
+\begin{longtable}{L{0.22\textwidth} L{0.70\textwidth}}
+    \caption{共通HTTPステータスコード}
+    \label{tab:http_status_codes} \\
+    \toprule
+    \textbf{HTTPステータス} & \textbf{用途} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{HTTPステータス} & \textbf{用途} \\
+    \midrule
+    \endhead
+    400 & 入力値の形式不正、必須項目不足、業務上許可されない値 \\
+    401 & 未認証、または認証情報が無効 \\
+    403 & 認証済みだが対象操作の権限がない \\
+    404 & 対象データが存在しない、または公開対象ではない \\
+    409 & \texttt{version} 競合、二重登録など現在の状態と要求が衝突 \\
+    410 & 有効期限切れ、または使用済みの再設定リンク \\
+    429 & レート制限超過 \\
+    500 & 想定外の内部エラー \\
+    503 & 一時的なサービス利用不可、外部連携の一時停止 \\
+    \bottomrule
 \end{longtable}

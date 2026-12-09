@@ -21,10 +21,11 @@
 \definecolor{tableblue}{rgb}{0.8, 0.9, 1.0}
 
 \newcommand{\DBTable}[4]{%
-  \section{データ定義 #1}
-  \subsubsection*{#2}
+  \subsection{#2（\texttt{\protect\detokenize{#1}}）}
   \begin{table}[H]
     \centering
+    \caption{#2テーブル}
+    \label{tab:db_#1}
     \begin{tabularx}{\linewidth}{|l|l|l|X|}
       \hline
       \rowcolor{tableblue}
@@ -36,7 +37,9 @@
     \end{tabularx}
   \end{table}
   \subsubsection*{制約と実装規約}
-  #4
+  \begin{itemize}
+    #4
+  \end{itemize}
 }
 
 \usepackage{longtable}
@@ -103,5 +106,6 @@
 \input{sections/10_CommonProcessing.tex}  % 共通処理と外部連携
 \input{sections/11_TestAndExternal.tex} % 試験と外部設計への対応
 \input{sections/12_Consistency.tex} % 整合方針と確認事項
+\input{sections/13_References.tex} % 参照資料
 
 \end{document}
