@@ -1,25 +1,37 @@
 \section{状態遷移と同時更新}\label{sec:state_transition}
 
 \subsection{状態遷移}
-状態の変更は、定義された遷移条件を満たす場合に限り実行する。
+状態の変更は、表\ref{tab:state_transitions}に定義された遷移条件を満たす場合に限り実行する。
 状態名はデータベースおよびアプリケーション内で統一し、画面表示時には日本語の名称に変換する。
 
-\begin{longtable}{L{0.13\textwidth} L{0.30\textwidth} L{0.49\textwidth}}
-\toprule
-\textbf{対象} & \textbf{遷移} & \textbf{条件} \\
-\midrule
-大会 & \texttt{scheduled $\rightarrow$ running $\rightarrow$ finished} & 主催者が大会を開始する。すべての確定対象試合が終了した後、大会を終了できる。任意の段階で、理由を記録して\texttt{cancelled}へ変更できる。公開状態は大会進行状態とは別に管理する。 \\
-試合 & \texttt{pending $\rightarrow$ running} & 対戦する2人（または組）と前提試合が確定し、主催者が試合を開始する。 \\
-試合 & \texttt{running $\rightarrow$ approval\_pending} & 権限を持つ利用者が有効な試合結果を報告する。 \\
-試合 & \texttt{approval\_pending $\rightarrow$ finished} & 相手選手による承認、または主催者による理由付き確定が行われる。 \\
-試合 & \texttt{approval\_pending $\rightarrow$ revision\_requested} & 相手選手が理由を付けて修正を依頼する。 \\
-試合 & \texttt{revision\_requested $\rightarrow$ approval\_pending} & 主催者が結果を修正し、再確認を依頼する。 \\
-試合 & \texttt{revision\_requested $\rightarrow$ finished} & 主催者が理由を記録したうえで、修正依頼に対する判断を確定する。 \\
-試合 & \texttt{pending $\rightarrow$ bye} & 不戦勝対象として組合せが確定した場合に設定する。次ラウンドへの反映は組合せ確定処理で行う。 \\
-試合 & 未終了状態 $\rightarrow$ \texttt{cancelled} & 主催者が理由を記録して試合を中止する。 \\
-配信 & \texttt{offline $\rightarrow$ live $\rightarrow$ ended} & 主催者が配信状態を変更する。通知イベントは原則として\texttt{live}への遷移時に発行する。 \\
-\bottomrule
+\small
+\begin{longtable}{L{0.10\textwidth} L{0.34\textwidth} L{0.48\textwidth}}
+    \caption{状態遷移一覧}
+    \label{tab:state_transitions} \\
+    \toprule
+    \textbf{対象} & \textbf{遷移} & \textbf{条件} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{対象} & \textbf{遷移} & \textbf{条件} \\
+    \midrule
+    \endhead
+    \bottomrule
+    \endfoot
+    \bottomrule
+    \endlastfoot
+    大会 & \texttt{scheduled} $\rightarrow$ \texttt{running} $\rightarrow$ \texttt{finished} & 主催者が大会を開始する。すべての確定対象試合が終了した後、大会を終了できる。任意の段階で、理由を記録して\texttt{cancelled}へ変更できる。公開状態は大会進行状態とは別に管理する。 \\
+    試合 & \texttt{pending} $\rightarrow$ \texttt{running} & 対戦する2人（または組）と前提試合が確定し、主催者が試合を開始する。 \\
+    試合 & \texttt{running} $\rightarrow$ \texttt{approval\_pending} & 権限を持つ利用者が有効な試合結果を報告する。 \\
+    試合 & \texttt{approval\_pending} $\rightarrow$ \texttt{finished} & 相手選手による承認、または主催者による理由付き確定が行われる。 \\
+    試合 & \texttt{approval\_pending} $\rightarrow$ \texttt{revision\_requested} & 相手選手が理由を付けて修正を依頼する。 \\
+    試合 & \texttt{revision\_requested} $\rightarrow$ \texttt{approval\_pending} & 主催者が結果を修正し、再確認を依頼する。 \\
+    試合 & \texttt{revision\_requested} $\rightarrow$ \texttt{finished} & 主催者が理由を記録したうえで、修正依頼に対する判断を確定する。 \\
+    試合 & \texttt{pending} $\rightarrow$ \texttt{bye} & 不戦勝対象として組合せが確定した場合に設定する。次ラウンドへの反映は組合せ確定処理で行う。 \\
+    試合 & 未終了状態 $\rightarrow$ \texttt{cancelled} & 主催者が理由を記録して試合を中止する。 \\
+    配信 & \texttt{offline} $\rightarrow$ \texttt{live} $\rightarrow$ \texttt{ended} & 主催者が配信状態を変更する。通知イベントは原則として\texttt{live}への遷移時に発行する。 \\
 \end{longtable}
+\normalsize
 
 \subsection{トランザクション境界と排他制御}
 大会の定員判定と参加登録は、同一トランザクション内で実行する。
@@ -30,7 +42,7 @@
 複数レコードをロックする場合は、大会ID、試合ID、参加枠IDの昇順など、システム内で統一した順序でロックを取得する。
 ロック取得の待機時間を超えた場合は更新を中止し、必要に応じて再試行可能なエラーとして扱う。
 
-versionが要求値と異なる場合は更新せず、HTTP 409を返してクライアントに最新状態の再取得を促す。
+\texttt{version}が要求値と異なる場合は更新せず、HTTP 409を返してクライアントに最新状態の再取得を促す。
 デッドロック等の一時的なデータベースエラーについては、トランザクション全体をロールバックしたうえで、回数と間隔を制限して再試行する。
 通知ジョブの登録は業務データの更新と同じトランザクション内で行い、メール送信そのものはコミット後の別処理とする。
 
