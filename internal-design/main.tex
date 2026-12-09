@@ -43,6 +43,8 @@
 \usepackage{booktabs}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 
+% \renewcommand{\arraystretch}{1.35}
+
 % --- タイトル設定 ---
 \title{プロジェクト提案書}
 \author{}
@@ -93,13 +95,13 @@
 \input{sections/02_SystmOverview.tex} % システム概要
 \input{sections/03_Environment.tex} % 環境
 \input{sections/04_CodingStandard.tex} % コーディング規約
-\input{sections/04-2_ModuleDesign.tex} % モジュール設計
-\input{sections/05_Processing and testing by function.tex}  %機能ごとの処理と試験
-\input{sections/06_DatabaseDesign.tex}  % データベース設計
-\input{sections/07_HTTPInterface.tex} % HTTPインタフェース
-\input{sections/08_StateTransition.tex} % 状態遷移と同時更新
-\input{sections/09_CommonProcessing.tex}  % 共通処理と外部連携
-\input{sections/10_TestAndExternal.tex} % 試験と外部設計への対応
-\input{sections/11_Consistency.tex} % 整合方針と確認事項
+\input{sections/05_ModuleDesign.tex} % モジュール設計
+\input{sections/06_ProcessingAndTestingByFunction.tex}  %機能ごとの処理と試験
+\input{sections/07_DatabaseDesign.tex}  % データベース設計
+\input{sections/08_HTTPInterface.tex} % HTTPインタフェース
+\input{sections/09_StateTransition.tex} % 状態遷移と同時更新
+\input{sections/10_CommonProcessing.tex}  % 共通処理と外部連携
+\input{sections/11_TestAndExternal.tex} % 試験と外部設計への対応
+\input{sections/12_Consistency.tex} % 整合方針と確認事項
 
 \end{document}

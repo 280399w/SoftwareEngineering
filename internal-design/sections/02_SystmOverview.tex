@@ -1,36 +1,40 @@
 \section{システム概要}
-対象は大会情報管理、競技者登録・管理、トーナメント・試合管理、観戦者向け情報提供、通知、料金プ
-ラン管理の 6 サブシステムである。Django と MySQL による Web アプリケーションを前提とし、参考
-の Java/JSP システムの実装言語は引き継がない。
+対象は大会情報管理、競技者登録・管理、トーナメント・試合管理、観戦者向け情報提供、通知、料金プラン管理の6サブシステムである。
+DjangoとMySQLによるWebアプリケーションを前提とし、参考のJava/JSPシステムの実装言語は引き継がない。
+各区分の継承内容を表\ref{tab:inherited_specs}に示す。
 
 \begin{table}[H]
   \centering
-  \begin{tabularx}{\linewidth}{|l|l|l|X|}
+  \caption{外部設計からの継承内容}
+  \label{tab:inherited_specs}
+  \begin{tabularx}{\linewidth}{|l|X|}
     \hline
     \rowcolor{tableblue}
     \multicolumn{1}{|c|}{区分} & \multicolumn{1}{c|}{外部設計からの継承内容} \\ \hline
     大会運営 & 大会作成・公開、参加登録、本人受付と主催者の例外修正、対戦表、結果承認と進行更新   \\ \hline
     観戦 & 公開大会・固定選手ID・お気に入り、配信と全編アーカイブは外部リンク、短尺動画はサイト内再生  \\ \hline
-    認証 & 12 文字以上、推測されやすい語句・本人情報との類似・数字のみを拒否。有効期限付き再設定リンク \\ \hline
+    認証 & 12文字以上、推測されやすい語句・本人情報との類似・数字のみを拒否。有効期限付き再設定リンク \\ \hline
     契約 & 人数別・配信掲載は大会単位、広告非表示300円はアカウント単位のサイト全体に適用する月額契約 \\ \hline
   \end{tabularx}
 \end{table}
 
 \subsection*{設計の位置付け}
-外部設計書の業務仕様を基準とする。識別子・インデックス・API・再試行・有効期限など、本書で具体化
-した項目は内部設計案であり、実装済みや発注者承認済みを意味しない。外部資料内で記述が異なる箇所の
-採用方針は 11 章にまとめる。
+外部設計書の業務仕様を基準とする。
+識別子・インデックス・API・再試行・有効期限など、本書で具体化した項目は内部設計案であり、実装済みや発注者承認済みを意味しない。
+外部資料内で記述が異なる箇所の採用方針は\ref{sec:consistency}章にまとめる。
+また、本書で定める主要な設計値を表\ref{tab:design_values}に示す。
 
-\subsection*{設計値}
 \begin{table}[H]
   \centering
-  \begin{tabularx}{\linewidth}{|l|l|l|X|}
+  \caption{主要な設計値一覧}
+  \label{tab:design_values}
+  \begin{tabularx}{\linewidth}{|l|l|X|}
     \hline
     \rowcolor{tableblue}
     \multicolumn{1}{|c|}{項目} & \multicolumn{1}{c|}{本書の値} & \multicolumn{1}{c|}{変更方法} \\ \hline
-    再設定リンク & 30 分、成功後 1 回で無効 & 環境設定と試験を同時変更 \\ \hline
-    契約見積 & 15 分 & サーバ側設定 \\ \hline
-    検索一覧 & 大会 20 件／動画 6 件 & ページサイズを定数化 \\ \hline
-    ログイン制限 & 5 回失敗で 15 分停止 & 運用評価後に調整 \\ \hline
+    再設定リンク & 30分、成功後1回で無効 & 環境設定と試験を同時変更 \\ \hline
+    契約見積 & 15分 & サーバ側設定 \\ \hline
+    検索一覧 & 大会20件／動画6件 & ページサイズを定数化 \\ \hline
+    ログイン制限 & 5回失敗で15分停止 & 運用評価後に調整 \\ \hline
   \end{tabularx}
 \end{table}

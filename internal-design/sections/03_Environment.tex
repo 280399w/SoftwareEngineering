@@ -1,35 +1,38 @@
-\section{環境}
+\section{環境}\label{sec:environment}
 
 \subsection{動作環境}
+システムの動作環境における各構成要素の配置と役割を表\ref{tab:runtime_env}に示す。
+
 \begin{table}[H]
   \centering
-  \begin{tabularx}{\linewidth}{|l|l|l|X|}
+  \caption{動作環境の構成要素と役割}
+  \label{tab:runtime_env}
+  \begin{tabularx}{\linewidth}{|l|X|}
     \hline
     \rowcolor{tableblue}
     \multicolumn{1}{|c|}{構成要素} & \multicolumn{1}{c|}{配置と役割} \\ \hline
     ブラウザ & スマートフォンとPC。HTTPSで画面と動画プレイヤーを利用。 \\ \hline
     Nginx & EC2上のリバースプロキシ。HTTPS終端・静的ファイル・AP転送。 \\ \hline
-    Django & EC2上のWSGI実行プロセス。認証、業務処理、管理画面、ORM。WSGIサーバはGunicornを採用候
-    補とする。 \\ \hline
+    Django & EC2上のWSGI実行プロセス。認証、業務処理、管理画面、ORM。WSGIサーバはGunicornを採用候補とする。 \\ \hline
     MySQL & RDS上。InnoDB、utf8mb4、UTC。EC2からのみ接続。 \\ \hline
-    ジョブ実行 & 同一コードのDjango管理コマンドを常駐または定期起動し、DBの送信ジョブを処理する。初版
-    で専用キュー製品を必須にしない。  \\ \hline
+    ジョブ実行 & 同一コードのDjango管理コマンドを常駐または定期起動し、DBの送信ジョブを処理する。
+    初版で専用キュー製品を必須にしない。  \\ \hline
     メール・決済 & 外部サービスのAdapter経由で接続。提供事業者と具体的な署名方式は導入前に確定する。 \\ \hline
-    映像 & 短尺動画はサイト内プレイヤー、ライブと全編アーカイブは外部リンク。動画ファイルの保
-    管・配信基盤は別途確定する。 \\ \hline
+    映像 & 短尺動画はサイト内プレイヤー、ライブと全編アーカイブは外部リンク。
+    動画ファイルの保管・配信基盤は別途確定する。 \\ \hline
   \end{tabularx}
 \end{table}
 
 
 \subsection{開発環境}
-開発・試験・本番の DB と秘密情報を分離する。本書の設計基準は Python 3.12 系、Django 5.2 系、
-MySQL 8.4 系とする。各パッチ版、Nginx、WSGI サーバと依存パッケージは、互換試験後にロックファ
-イルと環境台帳で固定する。設計基準は本システムの稼働確認済みを意味しない。
+開発・試験・本番のDBと秘密情報を分離する。本書の設計基準はPython 3.12系、Django 5.2系、MySQL 8.4系とする。
+各パッチ版、Nginx、WSGIサーバと依存パッケージは、互換試験後にロックファイルと環境台帳で固定する。
+設計基準は本システムの稼働確認済みを意味しない。
 
-設定は settings/base.py、development.py、production.py に分離する。DB 接続、SECRET\_KEY、メー
-ル・決済秘密、送信データ暗号化鍵を環境変数から読み込む。暗号化待機メールには認証付き暗号化
-ライブラリを用い、送信後に暗号文を破棄する。
+設定は\texttt{settings/base.py}、\texttt{development.py}、\texttt{production.py}に分離する。
+DB接続、\texttt{SECRET\_KEY}、メール・決済秘密、送信データ暗号化鍵を環境変数から読み込む。
+暗号化待機メールには認証付き暗号化ライブラリを用い、送信後に暗号文を破棄する。
 
-開発 DB も MySQL を用いて行ロック・一意制約・JSON 列を確認する。主キー INT に合わせて
-DEFAULT\_AUTO\_FIELDはAutoField を明示する。開発メールはテストバックエンド、決済は Adapter の模
-擬実装を使い、本番へ接続しない。
+開発DBもMySQLを用いて行ロック・一意制約・JSON列を確認する。
+主キーINTに合わせて\texttt{DEFAULT\_AUTO\_FIELD}は\texttt{AutoField}を明示する。
+開発メールはテストバックエンド、決済はAdapterの模擬実装を使い、本番へ接続しない。
