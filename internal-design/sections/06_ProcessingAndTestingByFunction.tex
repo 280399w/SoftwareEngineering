@@ -1,0 +1,1370 @@
+\section{機能ごとの処理と試験}
+
+\subsection*{M-01 アカウント登録}
+\begin{table}[H]
+    \centering
+    \caption{M-01 アカウント登録の概要}
+    \label{tab:m01_overview}
+    \begin{tabularx}{\linewidth}{|l|X|}
+        \hline
+        \rowcolor{tableblue}
+        \multicolumn{1}{|c|}{項目} & \multicolumn{1}{c|}{内容} \\ \hline
+        対応する機能 & 外部設計 3.2(a) \\ \hline
+        利用・呼出しの主体 & 未ログイン利用者 \\ \hline
+        実装する処理 & 利用者と選手を登録する（\texttt{register\_user}） \\ \hline
+        実装先のファイル & \texttt{playline/accounts/services.py} \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection*{入力する情報}
+\begin{itemize}
+    \item 氏名：姓・名をそれぞれ1〜50文字で入力する
+    \item プレイヤー名：公開する名前を1〜50文字で入力する
+    \item メールアドレス：1〜256文字。前後の空白を除き、大文字・小文字を区別せず重複を確認する
+    \item パスワード：12〜256文字。確認用のパスワードも入力する。パスワードの空白を勝手に取り除いたり、途中で切ったりしない。
+\end{itemize}
+
+\subsubsection*{返す情報}
+\begin{itemize}
+    \item 登録した利用者ID、固定の選手ID、公開プレイヤー名。
+    \item パスワードは返さず、公開用の結果にはメールアドレスも含めない。
+\end{itemize}
+
+\subsubsection*{処理内容}
+登録は利用者と選手を別々の操作として確定せず、一つの申請として処理を行う。
+これは、選手行の作成に失敗した場合に再登録時のメール重複を防ぐ為である。
+画面では重複メール以外の必須項目もまとめて検証し、修正箇所を一度に示す。
+
+メールの前後空白を除去し、ログインと同様に大文字・小文字の扱いで照合を行う。
+表示名の重複は本人識別には使用せず、固定選手IDで区別する。
+成功した登録の再読み込みでは登録処理を再実行せず、完了画面からログイン画面へと遷移する。
+
+\subsubsection*{保存する際の条件}
+開始時に利用者の保存件数が存在せず、メールアドレスが未使用である。
+成功後は利用者の保存件数と選手の保存件数を各1行増やす。
+片方の新規保存失敗時は両方とも行増加は行わない。
+入力失敗時はハッシュ生成とDB登録を実行しない。
+      
+\subsubsection*{エラー時の対応}
+以下の場合は入力エラー（400）を返す。
+\begin{itemize}
+    \item 未入力
+    \item メール形式不正
+    \item 12文字未満
+    \item パスワードが一般的な語句
+    \item 本人情報との類似
+    \item パスワードが数字のみ
+    \item 確認用パスワードとの不一致
+\end{itemize}
+メール重複時は競合エラー（409）を返す。
+
+\subsubsection*{試験で確認すること}
+\textbf{M-01-T01（単体試験）}\\
+前提・操作：新規メール、パスワードは\texttt{\detokenize{T9!vR6#pL2@x}}、確認パスワードも同様。\\
+期待する結果：処理間で受け渡す情報に2種類の正のID。利用者の保存件数と選手の保存件数が各1行増え、
+平文パスワードがデータベースに存在しない。
+
+\textbf{M-01-T02（単体試験）}\\
+前提・操作：同じメールの既存行あり。メール前後に空白・大文字を含む。\\
+期待する結果：登録済みメールとして競合を返す。行追加は行わない。
+
+\textbf{M-01-T03（単体試験）}\\
+前提・操作：11文字の\texttt{\detokenize{T9!vR6#pL2@}}、または確認用パスワードを異なる内容にする。\\
+期待する結果：入力エラー。対応する項目ごとのエラーを返す。行追加は行わない。
+
+\textbf{M-01-T04（同時実行・保存の結合試験）}\\
+前提・操作：利用者の保存後、選手の新規保存で例外を発生させる。\\
+期待する結果：例外をHTTP層まで伝達し500へ変換。利用者の保存件数も変更が取り消される。
+
+\textbf{M-01-T05（同時実行・保存の結合試験）}\\
+前提・操作：同一メールアドレスで2つの登録画面を並列実行。\\
+期待する結果：成功1件。競合エラー1件。利用者の保存件数、選手の保存件数=1。 DB統合試験で確認する。
+
+
+\subsection*{M-02 ログインとログアウト}
+\begin{table}[H]
+    \centering
+    \caption{M-02 ログインとログアウトの概要}
+    \label{tab:m02_overview}
+    \begin{tabularx}{\linewidth}{|l|X|}
+        \hline
+        \rowcolor{tableblue}
+        \multicolumn{1}{|c|}{項目} & \multicolumn{1}{c|}{内容} \\ \hline
+        対応する機能 & 外部設計 4.1.1・5.3 \\ \hline
+        利用・呼出しの主体 & 未ログイン利用者/ログイン利用者 \\ \hline
+        実装する処理 & ログイン・ログアウトを実行する（\texttt{login\_user}） \\ \hline
+        実装先のファイル & \texttt{playline/accounts/services.py} \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection*{入力する情報}
+\begin{itemize}
+    \item ログイン：メールアドレスとパスワード
+    \item ログアウト：現在のログイン状態
+    \item 接続元・現在時刻：要求の識別番号は、画面から任意に指定させずシステム側で取得する。
+\end{itemize}
+
+\subsubsection*{返す情報}
+\begin{itemize}
+    \item ログイン成功時には、利用者IDと利用できる画面の種類を返し、ログイン状態を再生成する。
+    \item ログアウト時は、現在のログイン状態を破棄し、ログイン画面へ返す。
+\end{itemize}
+
+\subsubsection*{処理内容}
+認証成功時にはセッションを作り直してから入口を返す。
+主催者の入り口へ移動できても、他人の大会の編集権限は付与されない。
+次の画面で必要な対象データを読み込む際に、その大会や試合に対する権限状況を再確認する。
+
+失敗回数は正規化したメール単位と接続元単位の双方で管理し、成功時の解除条件を実装時に揃える。
+ログアウト後にブラウザの「戻る」操作で画面が見えても、更新要求は認証エラーにする。
+認証失敗の表示からアカウントの有無を判断できないようにする。
+
+\subsubsection*{保存する際の条件}
+認証成功前にセッションへ利用者IDを設定しない。
+5回目の失敗で15分の停止を記録し、その後の要求を要求回数の条件を超えた為待機を求めるようにする。
+存在しないメールと停止アカウントの認証失敗文は同一とする。
+
+\subsubsection*{エラー時の対応}
+メール・パスワードの不一致と停止中アカウントは同一表示とする。
+失敗を5回連続で繰り返すと15分の停止は本書の設計値である。
+接続元とアカウントの両方を評価する。
+
+\subsubsection*{試験で確認すること}
+\textbf{M-02-T01（単体試験）}\\
+前提・操作：有効な利用者の正しい認証情報。\\
+期待する結果：利用者IDを返し、ログイン前とセッションキーが異なる。
+
+\textbf{M-02-T02（単体試験）}\\
+前提・操作：誤パスワード/未登録メール/利用可能なアカウント＝いいえとする。\\
+期待する結果：いずれも認証失敗で同じ利用者向け文面。認証済みにしない。
+
+\textbf{M-02-T03（単体試験）}\\
+前提・操作：5回連続失敗後、停止期限の1秒前に再要求。\\
+期待する結果：要求回数の上限を超えたため待機を求める。停止期限ちょうどでは再び認証判定へ進む。
+
+\textbf{M-02-T04（単体試験）}\\
+前提・操作：有効なログイン状態からログアウト処理を実行。\\
+期待する結果：セッションを破棄。続く本人専用POSTは認証を通過しない。
+
+
+\subsection*{M-03 利用モードとプロフィール}
+\begin{table}[H]
+    \centering
+    \caption{M-03 利用モードとプロフィールの概要}
+    \label{tab:m03_overview}
+    \begin{tabularx}{\linewidth}{|l|X|}
+        \hline
+        \rowcolor{tableblue}
+        \multicolumn{1}{|c|}{項目} & \multicolumn{1}{c|}{内容} \\ \hline
+        対応する機能 & 外部設計 4 UI設計・5.3 \\ \hline
+        利用・呼出しの主体 & ログイン利用者 \\ \hline
+        実装する処理 & ホーム情報の取得とプロフィール更新（\texttt{get\_home}） \\ \hline
+        実装先のファイル & \texttt{playline/accounts/selectors.py}・\texttt{services.py} \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection*{入力する情報}
+\begin{itemize}
+    \item 利用モード：競技者・主催者・観戦者から選択する。
+    \item プロフィール更新：プレイヤー名 1〜50文字、公開自己紹介0〜\num{2000}文字。
+    \item アバターの色：青・緑・オレンジ・紫。更新する本人はログイン情報から決定する。
+\end{itemize}
+
+\subsubsection*{返す情報}
+\begin{itemize}
+    \item 選んだモードの入口と、その利用者に関係する大会の一覧。
+    \item 更新後の選手ID・公開名・自己紹介・アバターの色。
+\end{itemize}
+
+\subsubsection*{処理内容}
+役割は利用者を三つの別アカウントに分割する属性ではなく、表示する入口を選ぶ為の情報である。
+競技者向けには本人の参加大会、主催者向けには所有大会、観戦者向けには公開大会とお気に入りを返す。
+同じ利用者はこれらを切り替えられるようにする。
+
+プロフィール編集では、変更を認める項目だけをフォームへ定義する。
+利用者IDや主催者権限等の内部属性は更新対象に含めない。
+アバター配色は固定選手IDに関連付けて保存し、マイページ・一覧・詳細で同じ色を使用する。
+      
+\subsubsection*{保存する際の条件}
+プロフィール更新で選手の保存件数・識別番号・利用者IDを変更しない。
+モード切替は権限データを変更しない。
+公開自己紹介のHTMLを実行可能な形で出力しない。
+
+\subsubsection*{エラー時の対応}
+未知のモードは入力エラー（400）とする。
+他人のプロフィール編集は権限エラー（403）とする。
+表示名が変更されても過去の成績を切り離さず保持する。
+    
+\subsubsection*{試験で確認すること}
+\textbf{M-03-T01（単体試験）}\\
+前提・操作：操作する利用者=利用者1、主催者モード。\\
+期待する結果：利用者1が所有する大会のみを返す。他主催者の大会権限は変更しない。
+  
+\textbf{M-03-T02（単体試験）}\\
+前提・操作：名前変更Sora$\rightarrow$Sora2、同じ本人とする。\\
+期待する結果：識別番号と利用者IDは不変。公開名だけが変わる。
+
+\textbf{M-03-T03（単体試験）}\\
+前提・操作：利用モード=\texttt{admin}、またはアバターの色が列挙外。\\
+期待する結果：入力エラー。保存行の変更を行わない。
+
+\textbf{M-03-T04（単体試験）}\\
+前提・操作：未ログインの利用者でプロフィールの更新処理。\\
+期待する結果：ログインが必要になる。データベースの更新を行わない。
+
+
+\subsection*{M-04 パスワード再設定申請}
+\begin{table}[H]
+    \centering
+    \caption{M-04 パスワード再設定申請の概要}
+    \label{tab:m04_overview}
+    \begin{tabularx}{\linewidth}{|l|X|}
+        \hline
+        \rowcolor{tableblue}
+        \multicolumn{1}{|c|}{項目} & \multicolumn{1}{c|}{内容} \\ \hline
+        対応する機能 & 外部設計 3.2(e)・図16 \\ \hline
+        利用・呼出しの主体 & 未ログイン利用者 \\ \hline
+        実装する処理 & パスワード再設定を申請する（\texttt{request\_reset}） \\ \hline
+        実装先のファイル & \texttt{playline/accounts/services.py} \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection*{入力する情報}
+\begin{itemize}
+    \item 再設定先のメールアドレス：1〜256文字。
+    \item 同じメールアドレスと同じ接続元について、それぞれ1時間に3回まで申請可能とする。
+    \item 発行時刻と接続元の識別情報はシステム側で取得する。リンクの有効期限は発行から30分以内とする。
+\end{itemize}
+
+\subsubsection*{返す情報}
+\begin{itemize}
+    \item 登録済みの場合は「再設定メールを送信しました」という共通の受付結果。
+    \item 登録の有無がわかる利用者IDや、再設定リンクの秘密情報は返さない。
+\end{itemize}
+
+\subsubsection*{処理内容}
+メール形式の誤りは入力欄に返すが、形式が正しい場合は登録済みかどうかを問わず同じ受付を返す。
+送信処理を要求応答から切り離すことで、メールサービスの処理時間の違いからアカウントの存在を推測されにくくする。
+
+再設定要求を保存した後、メール送信用ジョブも同じトランザクションで登録する。
+ジョブ作成に失敗した場合は要求だけを残さない。
+要求行にはリンクの確認用秘密情報のダイジェストを保存し、送信用の原文は暗号化した一時データとして扱う。
+送信前に期限と失効状態を再確認する。
+
+\subsubsection*{保存する際の条件}
+形式不正では照会・要求作成を行わない。
+形式正常な未登録・利用停止・登録済みは同じ処理間で受け渡す情報とする。
+登録済みのみ要求1件と送信ジョブ1件を同時に作成する。
+公開URLは設定済みサイトのURLを使用する。
+
+\subsubsection*{エラー時の対応}
+形式不正は入力エラー（400）を返す。
+未登録・停止中は正常受付（202）を返す。
+過剰申請は回数制限エラー（429）を返す。
+原文リンクの確認用秘密情報・完全な再設定URLはログへ残さない。
+
+% \subsubsection*{分岐と試験条件}
+    
+\subsubsection*{試験で確認すること}
+
+
+\subsection*{M-05 パスワード更新}
+\begin{table}[H]
+    \centering
+    \caption{M-05 パスワード更新の概要}
+    \label{tab:m05_overview}
+    \begin{tabularx}{\linewidth}{|l|X|}
+        \hline
+        \rowcolor{tableblue}
+        \multicolumn{1}{|c|}{項目} & \multicolumn{1}{c|}{内容} \\ \hline
+        対応する機能 &  \\ \hline
+        利用・呼出しの主体 &  \\ \hline
+        実装する処理 &  \\ \hline
+        実装先のファイル &  \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection*{入力する情報}
+\subsubsection*{返す情報}
+\subsubsection*{処理内容}
+\subsubsection*{保存する際の条件}
+\subsubsection*{エラー時の対応}
+\subsubsection*{試験で確認すること}
+
+
+\subsection*{M-06 大会作成と編集}
+\begin{table}[H]
+    \centering
+    \caption{M-06 大会作成と編集の概要}
+    \label{tab:m06_overview}
+    \begin{tabularx}{\linewidth}{|l|X|}
+        \hline
+        \rowcolor{tableblue}
+        \multicolumn{1}{|c|}{項目} & \multicolumn{1}{c|}{内容} \\ \hline
+        対応する機能 &  \\ \hline
+        利用・呼出しの主体 &  \\ \hline
+        実装する処理 &  \\ \hline
+        実装先のファイル &  \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection*{入力する情報}
+\subsubsection*{返す情報}
+\subsubsection*{処理内容}
+\subsubsection*{保存する際の条件}
+\subsubsection*{エラー時の対応}
+\subsubsection*{試験で確認すること}
+
+\subsection*{M-07 大会検索と一覧}
+\begin{table}[H]
+    \centering
+    \caption{M-07 大会検索と一覧の概要}
+    \label{tab:m07_overview}
+    \begin{tabularx}{\linewidth}{|l|X|}
+        \hline
+        \rowcolor{tableblue}
+        \multicolumn{1}{|c|}{項目} & \multicolumn{1}{c|}{内容} \\ \hline
+        対応する機能 &  \\ \hline
+        利用・呼出しの主体 &  \\ \hline
+        実装する処理 &  \\ \hline
+        実装先のファイル &  \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection*{入力する情報}
+\subsubsection*{返す情報}
+\subsubsection*{処理内容}
+\subsubsection*{保存する際の条件}
+\subsubsection*{エラー時の対応}
+\subsubsection*{試験で確認すること}
+
+\subsection*{M-08 大会詳細と進行表示}
+\begin{table}[H]
+    \centering
+    \caption{M-08 大会詳細と進行表示の概要}
+    \label{tab:m08_overview}
+    \begin{tabularx}{\linewidth}{|l|X|}
+        \hline
+        \rowcolor{tableblue}
+        \multicolumn{1}{|c|}{項目} & \multicolumn{1}{c|}{内容} \\ \hline
+        対応する機能 &  \\ \hline
+        利用・呼出しの主体 &  \\ \hline
+        実装する処理 &  \\ \hline
+        実装先のファイル &  \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection*{入力する情報}
+\subsubsection*{返す情報}
+\subsubsection*{処理内容}
+\subsubsection*{保存する際の条件}
+\subsubsection*{エラー時の対応}
+\subsubsection*{試験で確認すること}
+
+\subsection*{M-09 大会参加登録}
+\begin{table}[H]
+    \centering
+    \caption{M-09 大会参加登録の概要}
+    \label{tab:m09_overview}
+    \begin{tabularx}{\linewidth}{|l|X|}
+        \hline
+        \rowcolor{tableblue}
+        \multicolumn{1}{|c|}{項目} & \multicolumn{1}{c|}{内容} \\ \hline
+        対応する機能 &  \\ \hline
+        利用・呼出しの主体 &  \\ \hline
+        実装する処理 &  \\ \hline
+        実装先のファイル &  \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection*{入力する情報}
+\subsubsection*{返す情報}
+\subsubsection*{処理内容}
+\subsubsection*{保存する際の条件}
+\subsubsection*{エラー時の対応}
+\subsubsection*{試験で確認すること}
+
+\subsection*{M-10 本人受付と例外修正}
+\begin{table}[H]
+    \centering
+    \caption{M-10 本人受付と例外修正の概要}
+    \label{tab:m10_overview}
+    \begin{tabularx}{\linewidth}{|l|X|}
+        \hline
+        \rowcolor{tableblue}
+        \multicolumn{1}{|c|}{項目} & \multicolumn{1}{c|}{内容} \\ \hline
+        対応する機能 &  \\ \hline
+        利用・呼出しの主体 &  \\ \hline
+        実装する処理 &  \\ \hline
+        実装先のファイル &  \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection*{入力する情報}
+\subsubsection*{返す情報}
+\subsubsection*{処理内容}
+\subsubsection*{保存する際の条件}
+\subsubsection*{エラー時の対応}
+\subsubsection*{試験で確認すること}
+
+\subsection*{M-11 競技者の参加大会と試合情報}
+\begin{table}[H]
+    \centering
+    \caption{M-11 競技者の参加大会と試合情報の概要}
+    \label{tab:m11_overview}
+    \begin{tabularx}{\linewidth}{|l|X|}
+        \hline
+        \rowcolor{tableblue}
+        \multicolumn{1}{|c|}{項目} & \multicolumn{1}{c|}{内容} \\ \hline
+        対応する機能 &  \\ \hline
+        利用・呼出しの主体 &  \\ \hline
+        実装する処理 &  \\ \hline
+        実装先のファイル &  \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection*{入力する情報}
+\subsubsection*{返す情報}
+\subsubsection*{処理内容}
+\subsubsection*{保存する際の条件}
+\subsubsection*{エラー時の対応}
+\subsubsection*{試験で確認すること}
+
+\subsection*{M-12 組み合わせ作成と確定}
+\begin{table}[H]
+    \centering
+    \caption{M-12 組み合わせ作成と確定の概要}
+    \label{tab:m12_overview}
+    \begin{tabularx}{\linewidth}{|l|X|}
+        \hline
+        \rowcolor{tableblue}
+        \multicolumn{1}{|c|}{項目} & \multicolumn{1}{c|}{内容} \\ \hline
+        対応する機能 &  \\ \hline
+        利用・呼出しの主体 &  \\ \hline
+        実装する処理 &  \\ \hline
+        実装先のファイル &  \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection*{入力する情報}
+\subsubsection*{返す情報}
+\subsubsection*{処理内容}
+\subsubsection*{保存する際の条件}
+\subsubsection*{エラー時の対応}
+\subsubsection*{試験で確認すること}
+
+\subsection*{M-13 試合結果の報告と承認}
+\begin{table}[H]
+    \centering
+    \caption{M-13 試合結果の報告と承認の概要}
+    \label{tab:m13_overview}
+    \begin{tabularx}{\linewidth}{|l|X|}
+        \hline
+        \rowcolor{tableblue}
+        \multicolumn{1}{|c|}{項目} & \multicolumn{1}{c|}{内容} \\ \hline
+        対応する機能 &  \\ \hline
+        利用・呼出しの主体 &  \\ \hline
+        実装する処理 &  \\ \hline
+        実装先のファイル &  \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection*{入力する情報}
+\subsubsection*{返す情報}
+\subsubsection*{処理内容}
+\subsubsection*{保存する際の条件}
+\subsubsection*{エラー時の対応}
+\subsubsection*{試験で確認すること}
+
+\subsection*{M-14 大会進行と順位の更新}
+\begin{table}[H]
+    \centering
+    \caption{M-14 大会進行と順位の更新の概要}
+    \label{tab:m14_overview}
+    \begin{tabularx}{\linewidth}{|l|X|}
+        \hline
+        \rowcolor{tableblue}
+        \multicolumn{1}{|c|}{項目} & \multicolumn{1}{c|}{内容} \\ \hline
+        対応する機能 & 外部設計 3.3(c)/S-09/S-10 \\ \hline
+        利用・呼出しの主体 & 結果確定処理からの内部呼出し \\ \hline
+        実装する処理 & 確定結果を次試合・順位へ反映する（\texttt{advance\_locked}） \\ \hline
+        実装先のファイル & \texttt{playline/matches/services.py} \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection*{入力する情報}
+\begin{itemize}
+    \item 結果が確定した試合IDと、その結果の更新番号。
+    \item 結果確定処理からだけ呼び出す。呼出し元と同じ保存処理・行ロックを使用する。
+\end{itemize}
+
+\subsubsection*{返す情報}
+\begin{itemize}
+    \item 進行を変更したかどうか、次試合ID、大会が終了したかどうか。
+    \item 同じ更新番号の結果を再処理した場合は「変更なし」とする。
+\end{itemize}
+
+\subsubsection*{処理内容}
+進行更新は結果確定の内部処理として実行し、画面から任意の勝者IDを渡して次ラウンドを進めない。
+対象試合の確定結果から勝者を算出し、同じ更新番号を再度処理した場合は既に反映済みとして終了する。
+確定結果の訂正で勝者が変わる場合、次試合が未開始であれば割当と承認情報を整合させる。
+次試合が進行中なら自動的な巻戻しを禁止する。
+総当たりの順位は確定済み試合だけから再計算し、承認待ちの報告値を加算しない。
+
+\subsubsection*{保存する際の条件}
+終了または不戦勝だけを反映する。
+次試合が未開始なら割当を更新し、下流開始済みの勝者変更は現在の状態と競合する。
+総当たりの基本順位は勝数降順$\rightarrow$得点差降順で決定する。
+勝数と得点差が並んだ場合、2人同率であれば当該対戦の勝者を上位とし（引き分けは同順位）、
+3人以上の同率は当該対戦で無理に順位を付けず全員を同順位とする。
+
+\subsubsection*{エラー時の対応}
+未確定結果の反映は競合エラー（409）とする。
+下流試合が開始済みの勝者変更は競合エラー（409）とし、自動上書きをせず主催者へ再調整を求める。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{figures/図07_確定結果の進行反映.pdf}
+    \caption{確定結果の進行反映}
+    \label{fig:progress}
+\end{figure}
+
+\subsubsection*{試験で確認すること}
+\textbf{M-14-T01（単体試験）}\\
+前提・操作：終了、未反映、次枠が未開始。\\
+期待する結果：変更の有無=はい、次枠選手ID=確定勝者、反映済みの結果更新番号=入力更新番号。
+
+\textbf{M-14-T02（単体試験）}\\
+前提・操作：同じ結果の更新番号を再呼出し。\\
+期待する結果：変更なし。次枠・通知ジョブ・順位を二重作成しない。
+
+\textbf{M-14-T03（単体試験）}\\
+前提・操作：結果承認待ちの試合。\\
+期待する結果：結果未確定のため拒否。全行不変。
+
+\textbf{M-14-T04（同時実行・保存の結合試験）}\\
+前提・操作：訂正後の勝者が異なり、次試合は進行中。\\
+期待する結果：後続試合が開始済みのため変更を拒否。呼出元の訂正自体も変更の取り消しとする。
+
+\textbf{M-14-T05（単体試験）}\\
+前提・操作：全試合終了、総当たり2人が同勝数・同得点差。\\
+期待する結果：当該対戦の確定勝者を上位。引分なら同順位。大会は終了。
+
+\textbf{M-14-T06（単体試験）}\\
+前提・操作：同率3人が循環勝敗、勝数と得点差も同じ。\\
+期待する結果：3人は同順位。循環関係で無限ループや不安定な並びを作らない。
+
+
+\subsection*{M-15 試合状態の管理}
+\begin{table}[H]
+    \centering
+    \caption{M-15 試合状態の管理の概要}
+    \label{tab:m15_overview}
+    \begin{tabularx}{\linewidth}{|l|X|}
+        \hline
+        \rowcolor{tableblue}
+        \multicolumn{1}{|c|}{項目} & \multicolumn{1}{c|}{内容} \\ \hline
+        対応する機能 & 外部設計 3.3(d)/S-09 \\ \hline
+        利用・呼出しの主体 & 当該大会主催者/内部処理 \\ \hline
+        実装する処理 & 許可された試合状態へ変更する（\texttt{transition\_match}） \\ \hline
+        実装先のファイル & \texttt{playline/matches/services.py} \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection*{入力する情報}
+\begin{itemize}
+    \item 試合ID、表示時の更新番号、変更先の試合状態。
+    \item 中止する場合は理由。画面から指定できる変更先は「進行中」「中止」に限定する。
+\end{itemize}
+
+\subsubsection*{返す情報}
+\begin{itemize}
+    \item 試合ID、変更後の状態、新しい更新番号、予定時刻、終了時刻。
+\end{itemize}
+
+\subsubsection*{処理内容}
+状態変更は現在状態と変更先の組み合わせで判定する。
+画面で選べる項目を制限するだけではなく、サーバ側でも遷移表を適用する。
+予定時刻を過ぎたことだけで試合を進行中や終了にしない。
+進行中への変更には対戦する両競技者と前提試合の確定が必要である。
+結果承認待ちと終了への変更は結果処理から行い、状態ボタンで承認を迂回できないようにする。
+競合時は競合エラー（409）を返して最新情報を読み直させる。
+
+\subsubsection*{保存する際の条件}
+未開始$\rightarrow$進行中は出場2人と前提試合確定が必要。
+未終了$\rightarrow$中止・取消は理由必須。
+状態が同じ要求は更新番号一致時だけ変更なしを返す。
+時刻到達だけの自動状態変更はしない。
+  
+\subsubsection*{エラー時の対応}
+終了から進行中への単純な巻戻しは競合エラー（409）とする。
+相手未確定で開始は競合エラー（409）とする。
+結果承認待ちはM-13だけが設定する。
+  
+\subsubsection*{試験で確認すること}
+\textbf{M-15-T01（単体試験）}\\
+前提・操作：未開始、両競技者確定、主催者が進行中へ。\\
+期待する結果：状態=進行中、更新番号を1増。
+
+\textbf{M-15-T02（単体試験）}\\
+前提・操作：相手未定のまま進行中/外部から終了指定。\\
+期待する結果：相手未確定のため拒否/変更先が許可されないため入力エラー。状態不変。
+
+\textbf{M-15-T03（単体試験）}\\
+前提・操作：理由ありの中止/理由空の中止。\\
+期待する結果：前者中止・取消、後者理由の未入力エラー。
+
+\textbf{M-15-T04（単体試験）}\\
+前提・操作：終了済みから進行中へ戻す。\\
+期待する結果：許可されない状態変更として拒否。結果や順位を巻き戻さない。
+
+
+\subsection*{M-16 配信情報と配信状態の登録}
+\begin{table}[H]
+    \centering
+    \caption{M-16 配信情報と配信状態の登録の概要}
+    \label{tab:m16_overview}
+    \begin{tabularx}{\linewidth}{|l|X|}
+        \hline
+        \rowcolor{tableblue}
+        \multicolumn{1}{|c|}{項目} & \multicolumn{1}{c|}{内容} \\ \hline
+        対応する機能 & 外部設計 3.3(e)/S-09/S-10 \\ \hline
+        利用・呼出しの主体 & 当該大会主催者 \\ \hline
+        実装する処理 & 配信情報を保存する（\texttt{save\_stream}） \\ \hline
+        実装先のファイル & \texttt{playline/matches/services.py} \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection*{入力する情報}
+\begin{itemize}
+    \item 試合ID、表示時の更新番号、配信状態。
+    \item ライブ配信URLとアーカイブURL：任意で各500文字以下。\texttt{http}または\texttt{https}で始まるURLに限る。
+    \item 「配信中」にする場合はライブ配信URLを必須とする。
+\end{itemize}
+
+\subsubsection*{返す情報}
+\begin{itemize}
+    \item 試合ID、新しい更新番号、保存したURL、配信状態。
+\end{itemize}
+
+\subsubsection*{処理内容}
+配信URLは登録する試合が所属する大会の主催者だけが更新できる。
+入力URLのスキームと長さを検証し、サーバから任意の外部ページを取得する機能は設けない。
+配信状態と試合状態は別々に保持する。
+配信開始通知は状態が未配信などから配信中へ変わった場合にだけ生成する。
+同じ配信中の状態を保存し直しても新たな通知は送らない。
+初版の配信状態は主催者の設定を採用し、外部サービスの自動検知を実装済みとして扱わない。
+
+\subsubsection*{保存する際の条件}
+主催者認可後に保存する。
+配信中への状態変化に通知の重複を防ぐキー=\texttt{stream:\{試合ID\}:\{new\_version\}}を発行する。
+同値配信中保存は新規イベントを発行しない。
+配信中のURL空欄は許可しない。
+  
+\subsubsection*{エラー時の対応}
+\texttt{javascript:}等のURLは入力エラー（400）。
+URLが空の配信中設定は入力エラー（400）。
+第三者URLの内容をサーバから取得しない。
+  
+\subsubsection*{試験で確認すること}
+\textbf{M-16-T01（単体試験）}\\
+前提・操作：未配信$\rightarrow$配信中、\texttt{https} URL、主催者。\\
+期待する結果：配信中を保存し開始イベント1件。外部URLへのHTTP要求は0回。
+
+\textbf{M-16-T02（単体試験）}\\
+前提・操作：配信中$\rightarrow$配信中で同じURLを保存。\\
+期待する結果：イベント0件増。
+
+\textbf{M-16-T03（単体試験）}\\
+前提・操作：\texttt{javascript:} URL/URLなしで配信中。\\
+期待する結果：URLの入力エラー。配信状態も更新しない。
+
+\textbf{M-16-T04（単体試験）}\\
+前提・操作：他大会主催者または古い更新番号。\\
+期待する結果：操作権限なしまたは現在の状態と競合。ジョブ作成0。
+
+
+\subsection*{M-17 選手検索と履歴の表示}
+\begin{table}[H]
+    \centering
+    \caption{M-17 選手検索と履歴の表示の概要}
+    \label{tab:m17_overview}
+    \begin{tabularx}{\linewidth}{|l|X|}
+        \hline
+        \rowcolor{tableblue}
+        \multicolumn{1}{|c|}{項目} & \multicolumn{1}{c|}{内容} \\ \hline
+        対応する機能 & 外部設計 3.4(a)(d)/S-11 \\ \hline
+        利用・呼出しの主体 & 全閲覧者 \\ \hline
+        実装する処理 & 選手を検索する（\texttt{search\_players}）\newline
+            選手詳細を取得する（\texttt{get\_players\_detail}）\newline
+            2人の対戦履歴を取得する（\texttt{get\_head\_to\_head}）\\ \hline
+        実装先のファイル & \texttt{playline/spectators/selectors.py} \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection*{入力する情報}
+\begin{itemize}
+    \item 検索：プレイヤー名0〜50文字と、1以上のページ番号（1ページ20件）。
+    \item 詳細：固定の選手ID。
+    \item 対戦履歴：異なる2人の選手ID。
+\end{itemize}
+
+\subsubsection*{返す情報}
+\begin{itemize}
+    \item 検索・詳細は、選手ID、公開名、自己紹介、アバターの色。
+    \item 詳細には公開大会の参加履歴と成績を含める。対戦履歴には公開・結果確定済みの試合だけを返す。
+\end{itemize}
+
+\subsubsection*{処理内容}
+選手検索の結果には表示名と固定IDを返し、詳細取得は固定IDで行う。
+表示名が変更されても同じ選手の成績を引き継げるよう、参加履歴と試合は名前の文字列では結合しない。
+対戦履歴では両選手が同じ試合に出場した行だけを対象にし、公開大会かつ結果確定済みのものに限定する。
+大会参加履歴の中にその大会の順位と試合成績を含め、同じ大会を二重の別情報のように並べない。
+
+\subsubsection*{保存する際の条件}
+詳細と履歴には公開大会の確定済み結果のみを含める。
+停止アカウントの公開プロフィールは取得対象外とする。
+名前変更は関係キーを変えない。
+  
+\subsubsection*{エラー時の対応}
+未知のIDは対象なしエラー（404）とする。
+該当選手なしは0件。
+非公開大会、メールアドレス、内部承認状態を公開結果へ含めない。
+
+\subsubsection*{試験で確認すること}
+\textbf{M-17-T01（単体試験）}\\  
+前提・操作：同名の選手が2人。\\
+期待する結果：異なる固定IDを持つ2件を返す。
+
+\textbf{M-17-T02（単体試験）}\\ 
+前提・操作：公開の終了済み試合1件、非公開の終了済み試合1件、公開承認待ち1件。\\
+期待する結果：対戦履歴は公開終了の1件だけ。
+
+\textbf{M-17-T03（単体試験）}\\ 
+前提・操作：比較する2人に同じ選手IDを指定。\\
+期待する結果：同じ選手の指定を入力エラーとする。
+
+\textbf{M-17-T04（単体試験）}\\ 
+前提・操作：選手名を変更して詳細を再取得。\\
+期待する結果：固定IDと過去成績は同じ。メールは返さない。
+
+
+\subsection*{M-18 お気に入りの登録と一覧}
+\begin{table}[H]
+    \centering
+    \caption{M-18 お気に入りの登録と一覧の概要}
+    \label{tab:m18_overview}
+    \begin{tabularx}{\linewidth}{|l|X|}
+        \hline
+        \rowcolor{tableblue}
+        \multicolumn{1}{|c|}{項目} & \multicolumn{1}{c|}{内容} \\ \hline
+        対応する機能 & 外部設計 3.4(b)/S-11/マイページ \\ \hline
+        利用・呼出しの主体 & ログイン利用者 \\ \hline
+        実装する処理 & お気に入りに追加する（\texttt{add\_favorite}）\newline
+            お気に入りを解除する（\texttt{remove\_favorite}）\newline
+            本人のお気に入り一覧を取得する（\texttt{list\_favorites}） \\ \hline
+        実装先のファイル & \texttt{playline/spectators/services.py} \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection*{入力する情報}
+\begin{itemize}
+    \item お気に入りに追加・解除する選手ID。
+    \item 登録者本人はログイン情報から取得し、他人の利用者IDを入力させない。
+\end{itemize}
+
+\subsubsection*{返す情報}
+\begin{itemize}
+    \item 追加時は対象選手ID、登録済みの状態、初回の登録日時。
+    \item 一覧取得では本人のお気に入り選手を返す。未登録の解除は、変更なしで正常終了する。
+\end{itemize}
+
+\subsubsection*{処理内容}
+お気に入りは選手名ではなく利用者IDと選手IDの組み合わせで保持する。
+登録ボタンの連打や通信再送があっても一意制約で重複行を作らず、登録済みの状態を返す。
+解除操作は登録者本人の行だけに限定する。
+追加ボタンはプロフィール枠の中に置き、成功後は登録済みを表示する。
+登録後の確認先は同じ選手詳細の複製ではなく本人のお気に入り一覧とする。
+別ユーザーの一覧や個人情報を操作対象として返さない。
+
+\subsubsection*{保存する際の条件}
+\texttt{add}は複合一意制約の下で既存なら取得し、未登録なら作成する処理とする。
+重複要求で登録時刻を更新しない。
+本人以外の行を削除しない。
+
+\subsubsection*{エラー時の対応}
+未ログインは認証エラー（401）、対象なしは対象なしエラー（404）とする。
+他人の一覧や登録を変更する要求は権限エラー（403）とする。
+
+\subsubsection*{試験で確認すること}
+\textbf{M-18-T01（単体試験）}\\
+前提・操作：同じ操作する利用者と選手IDで2回追加。\\
+期待する結果：同一登録日時。保存行は1件。
+
+\textbf{M-18-T02（単体試験）}\\
+前提・操作：本人の登録と他人の登録がある状態で解除。\\
+期待する結果：本人の行だけ削除。他人の行は残る。
+
+\textbf{M-18-T03（単体試験）}\\
+前提・操作：未認証で一覧取得または追加。\\
+期待する結果：ログインが必要。情報を返さず行も作らない。
+
+\textbf{M-18-T04（単体試験）}\\
+前提・操作：存在しない選手追加/未登録解除。\\
+期待する結果：前者対象なし・公開対象外。後者は正常終了、削除件数0。
+
+  
+\subsection*{M-19 お気に入り選手の追跡}
+\begin{table}[H]
+    \centering
+    \caption{M-19 お気に入り選手の追跡の概要}
+    \label{tab:m19_overview}
+    \begin{tabularx}{\linewidth}{|l|X|}
+        \hline
+        \rowcolor{tableblue}
+        \multicolumn{1}{|c|}{項目} & \multicolumn{1}{c|}{内容} \\ \hline
+        対応する機能 & 外部設計 3.4(c)/S-11 \\ \hline
+        利用・呼出しの主体 & 公開情報の閲覧者 \\ \hline
+        実装する処理 & 選手の現在・次回試合を取得する（\texttt{get\_tracking}） \\ \hline
+        実装先のファイル & \texttt{playline/spectators/selectors.py} \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection*{入力する情報}
+\begin{itemize}
+    \item 追跡する選手IDと大会ID。
+    \item 対象選手が当該大会に参加しており、大会を閲覧できることを確認する。
+\end{itemize}
+
+\subsubsection*{返す情報}
+\begin{itemize}
+    \item 選手の公開情報、進行中の試合、直近の結果、次の試合と相手。
+    \item 試合がない場合や相手が未確定の場合は、未設定として返す。
+\end{itemize}
+
+\subsubsection*{処理内容}
+直近の終了結果と次の未開始試合は異なる検索条件で取得する。
+進行中の試合がある場合はそれを現在の状況とし、終了後は直近結果へ切り替える。
+これらを同じ「予定」の見た目だけで表示しない。
+次の対戦相手は次試合の出場枠から求める。
+前の試合が未確定なら勝者を推測して埋めず、未確定であることを表示する。
+予定時刻が決まっていない場合も異常として扱わず、準備中と次の確認先を示す。
+
+\subsubsection*{保存する際の条件}
+現在の試合は進行中優先。
+直近の結果は終了の終了時刻降順先頭。
+\texttt{next}は未開始のラウンド・予定時刻・ID順先頭。
+対戦相手が未確定なら未設定を返して表示層で未確定とする。
+
+\subsubsection*{エラー時の対応}
+当該大会への参加なしは対象なしエラー（404）とする。
+未割当や次試合なしは正常な状態として表示する。
+
+\subsubsection*{試験で確認すること}
+\textbf{M-19-T01（単体試験）}\\
+前提・操作：終了試合1件と次回の未開始試合1件。\\
+期待する結果：直近の結果と次回試合に分離。
+
+\textbf{M-19-T02（単体試験）}\\
+前提・操作：進行中試合あり。\\
+期待する結果：現在の試合にその試合を返す。予定時刻だけから終了扱いにしない。
+
+\textbf{M-19-T03（単体試験）}\\
+前提・操作：次試合の相手枠が未作成。\\
+期待する結果：次の対戦相手のID=未設定。仮選手を作成しない。
+
+\textbf{M-19-T04（単体試験）}\\
+前提・操作：非公開大会の第三者取得/不参加選手。\\
+期待する結果：対象なし・公開対象外。
+
+
+\subsection*{M-20 外部配信とアーカイブ案内}
+\begin{table}[H]
+    \centering
+    \caption{M-20 外部配信とアーカイブ案内の概要}
+    \label{tab:m20_overview}
+    \begin{tabularx}{\linewidth}{|l|X|}
+        \hline
+        \rowcolor{tableblue}
+        \multicolumn{1}{|c|}{項目} & \multicolumn{1}{c|}{内容} \\ \hline
+        対応する機能 & 外部設計 3.4(e)/S-03/S-10 \\ \hline
+        利用・呼出しの主体 & 公開大会の閲覧者 \\ \hline
+        実装する処理 & 配信とアーカイブのリンクを取得する（\texttt{get\_watch\_links}） \\ \hline
+        実装先のファイル & \texttt{playline/spectators/selectors.py} \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection*{入力する情報}
+\begin{itemize}
+    \item 大会IDと、必要に応じて試合ID。
+    \item 試合を指定した場合は、その試合が同じ大会に属することを確認する。
+\end{itemize}
+
+\subsubsection*{返す情報}
+\begin{itemize}
+    \item 大会全体と試合ごとのライブ配信・アーカイブURLを分けて返す。
+    \item 外部サイトへのリンクであることも返す。URL未登録は「配信情報なし」とする正常な結果。
+\end{itemize}
+
+\subsubsection*{処理内容}
+試合に固有のURLがある場合はその試合へのリンクを示し、大会全体のURLとは区別する。
+ライブと全編アーカイブも別の目的を持つため表示を分ける。
+未登録の場合は配信情報がないことを案内し、空のリンクを作らない。
+外部遷移先は登録済みの対象URLから決定し、クエリに渡された任意のURLへ転送する機能を設けない。
+外部サービスの視聴やアーカイブ提供はそのサービスが担当し、Play Line内の短尺動画再生と混同しない。
+
+\subsubsection*{保存する際の条件}
+ライブとアーカイブを混ぜず、登録済みURLだけを返す。
+URL未登録は未設定を返す正常結果。
+クエリの任意URLへリダイレクトしない。
+
+\subsubsection*{エラー時の対応}
+URL未登録は「配信情報なし」。
+第三者がクエリに渡した任意URLへ転送する機能は設けない。
+
+\subsubsection*{試験で確認すること}
+\textbf{M-20-T01（単体試験）}\\
+前提・操作：大会と試合それぞれにライブURLあり。\\
+期待する結果：別々の欄に正しいURLを返す。
+
+\textbf{M-20-T02（単体試験）}\\
+前提・操作：配信・アーカイブとも未登録。\\
+期待する結果：全欄未設定。対象なし・公開対象外にしない。
+
+\textbf{M-20-T03（単体試験）}\\
+前提・操作：別大会の試合IDを指定。\\
+期待する結果：対象なし・公開対象外。
+
+\textbf{M-20-T04（単体試験）}\\
+前提・操作：データベースに不正スキームURLが残っている。\\
+期待する結果：該当URLは未設定とし、管理用警告を記録。スクリプトを返さない。
+
+
+\subsection*{M-21 短尺動画の一覧と再生}
+\begin{table}[H]
+    \centering
+    \caption{M-21 短尺動画の一覧と再生の概要}
+    \label{tab:m21_overview}
+    \begin{tabularx}{\linewidth}{|l|X|}
+        \hline
+        \rowcolor{tableblue}
+        \multicolumn{1}{|c|}{項目} & \multicolumn{1}{c|}{内容} \\ \hline
+        対応する機能 & 外部設計 3.4(f)/動画一覧・視聴画面 \\ \hline
+        利用・呼出しの主体 & 全閲覧者/登録は管理者\\ \hline
+        実装する処理 & 短尺動画の一覧を取得する（\texttt{list\_clips}）\newline
+            サイト内再生用の情報を取得する（\texttt{get\_clip}）\\ \hline
+        実装先のファイル & \texttt{playline/videos/selectors.py} \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection*{入力する情報}
+\begin{itemize}
+    \item 一覧：任意のジャンルと、1以上のページ番号。1ページ6件。
+    \item ジャンルはハイライト・攻略解説・選手紹介。再生時は動画IDを指定する。
+\end{itemize}
+
+\subsubsection*{返す情報}
+\begin{itemize}
+    \item 動画ID、タイトル、ジャンル、再生時間、サムネイル、総件数。
+    \item 再生時は動画ファイルのURLと「サイト内再生」の指定を返す。未公開の動画URLは返さない。
+\end{itemize}
+
+\subsubsection*{処理内容}
+初期運用では約10本の動画を公開し、6件ずつの一覧からジャンルとページを切り替えられるようにする。
+件数が増えても10本を超えたために公開できなくなる制約は設けない。
+未公開や公開時刻前の動画は一覧と直接URLの両方で除外する。
+選択された動画はサイト内のHTML動画プレイヤーで再生し、一覧から外部動画ページへ移動させない。
+再生に失敗した場合は一覧へ戻れる状態を維持する。
+動画登録者は管理者に限定し、保管基盤と容量条件は導入前に確定する。
+
+\subsubsection*{保存する際の条件}
+\texttt{is\_published=はい} かつ \texttt{published\_at} $\le$処理時点の現在時刻だけを対象とする。
+公開日時降順$\rightarrow$ID降順。
+約10本は初期データ規模で、10本を固定上限にしない。
+
+\subsubsection*{エラー時の対応}
+未知のジャンルは入力エラー（400）、未公開動画は対象なしエラー（404）とする。
+
+\subsubsection*{試験で確認すること}
+\textbf{M-21-T01（単体試験）}\\
+前提・操作：公開10本、未公開1本、公開予定1本。\\
+期待する結果：1ページ6本、2ページ4本。総件数=10。
+
+\textbf{M-21-T02（単体試験）}\\
+前提・操作：ジャンルが攻略解説、該当0本。\\
+期待する結果：空の一覧の正常応答。
+
+\textbf{M-21-T03（単体試験）}\\
+前提・操作：未公開動画のIDへ直接要求。\\
+期待する結果：対象なし・公開対象外。動画ファイルのURLを返さない。
+
+\textbf{M-21-T04（単体試験）}\\
+前提・操作：公開日時ちょうどに再生情報の取得処理。\\
+期待する結果：成功。サイト内再生で外部視聴ページへ転送しない。
+
+
+\subsection*{M-22 イベントメール通知}
+\begin{table}[H]
+    \centering
+    \caption{M-22 イベントメール通知の概要}
+    \label{tab:m22_overview}
+    \begin{tabularx}{\linewidth}{|l|X|}
+        \hline
+        \rowcolor{tableblue}
+        \multicolumn{1}{|c|}{項目} & \multicolumn{1}{c|}{内容} \\ \hline
+        対応する機能 & 外部設計 3.5(a)/外部メールアプリ \\ \hline
+        利用・呼出しの主体 & 内部イベント/システム管理者 \\ \hline
+        実装する処理 & 通知ジョブを登録する（\texttt{enqueue\_notice}）\newline
+            送信時刻を迎えた通知を送る（\texttt{dispatch\_due}）\\ \hline
+        実装先のファイル & \texttt{playline/notifications/services.py} \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection*{入力する情報}
+\begin{itemize}
+    \item 通知登録：通知先の利用者ID、重複登録を防ぐ識別キー、通知の種類、メール作成に必要な情報。
+    \item 送信処理：一度に扱う件数を1〜100件で指定する。
+    \item 実際のメール送信は専用の接続処理を通す。試験時には、成功・一時失敗・恒久失敗を返す代替処理へ置き換えられるようにする。
+\end{itemize}
+
+\subsubsection*{返す情報}
+\begin{itemize}
+    \item 通知登録では、登録した送信ジョブのIDと現在の状態。
+    \item 送信処理では、取得件数・送信成功件数・再試行件数・失敗件数・送信見送り件数。
+    \item メールサービスからの受付結果、受付番号、一時的な失敗か恒久的な失敗かを区別して扱う。
+\end{itemize}
+
+\subsubsection*{処理内容}
+業務データの更新前に通知を送ると、更新の失敗後にも誤ったメールだけが残る。
+そこで業務更新と送信ジョブの登録を一緒に確定し、ワーカーが保存の確定済みのジョブだけを取得して送る。
+同じイベントと宛先のジョブは一度だけ作成する。
+ただし外部メール受付の直後に停止すると配信結果が不明になる場合があるため、厳密な1回送信は外部側の機能も含めて確認する。
+一時障害と恒久的な宛先エラーを分け、永久に再試行しない。
+
+\subsubsection*{保存する際の条件}
+通知の重複を防ぐキーは宛先を含め一意。
+ワーカーは期限付きロックで確保し、送信中にDBロックを保持しない。
+最大は初回と再試行3回の計4回とする。
+再試行待機は失敗時点から60/300/\num{1800}秒。
+再設定要求が失効したジョブは送信せず終了する。
+
+\subsubsection*{エラー時の対応}
+一時失敗は1分・5分・30分後の最大3回再試行を本書の設計値とする。
+恒久エラーは停止し管理者へ通知する。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{figures/図08_通知ジョブの再試行.pdf}
+    \caption{通知ジョブの再試行}
+    \label{fig:call}
+\end{figure}
+
+\subsubsection*{試験で確認すること}
+\textbf{M-22-T01（単体試験）}\\
+前提・操作：同じ通知の重複を防ぐキーを2回通知ジョブの登録処理。\\
+期待する結果：送信ジョブのIDが同じ。ジョブ1行。
+
+\textbf{M-22-T02（単体試験）}\\
+前提・操作：メール送信処理が成功を返す。\\
+期待する結果：送信成功=1、通知履歴1行。再設定用の暗号文を破棄する。
+
+\textbf{M-22-T03（単体試験）}\\
+前提・操作：初回と3回の再試行が全て一時失敗。\\
+期待する結果：次回の試行時刻は各失敗から60/300/\num{1800}秒、4回目失敗で送信失敗。5回目の送信なし。
+
+\textbf{M-22-T04（単体試験）}\\
+前提・操作：恒久的宛先エラー。\\
+期待する結果：直ちに送信失敗、再試行なし。
+
+\textbf{M-22-T05（同時実行・保存の結合試験）}\\
+前提・操作：2ワーカーが同じ期限到来ジョブを同時取得。\\
+期待する結果：送信権を得るのは1つ。期限切れロックは後続ワーカーが回復できる。
+
+\textbf{M-22-T06（単体試験）}\\
+前提・操作：再設定要求期限切れ、または送信前に解除・停止対象。\\
+期待する結果：メール送信処理呼出し0。送信見送り件数を加算し機密メール作成用の情報を破棄する。
+
+
+\subsection*{M-23 お気に入り選手の配信通知}
+\begin{table}[H]
+    \centering
+    \caption{M-23 お気に入り選手の配信通知の概要}
+    \label{tab:m23_overview}
+    \begin{tabularx}{\linewidth}{|l|X|}
+        \hline
+        \rowcolor{tableblue}
+        \multicolumn{1}{|c|}{項目} & \multicolumn{1}{c|}{内容} \\ \hline
+        対応する機能 & 外部設計 3.5(b)/外部メールアプリ \\ \hline
+        利用・呼出しの主体 & 配信中への状態変更イベント \\ \hline
+        実装する処理 & お気に入り選手の配信通知を登録する（\texttt{enqueue\_stream\_started}） \\ \hline
+        実装先のファイル & \texttt{playline/notifications/services.py} \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection*{入力する情報}
+\begin{itemize}
+    \item 配信開始の識別キー、試合ID、配信情報の更新番号。
+    \item 配信状態が実際に「配信中」へ変わった場合だけ通知対象とする。
+\end{itemize}
+
+\subsubsection*{返す情報}
+\begin{itemize}
+    \item 通知対象人数、新しく作ったジョブ件数、重複のため作らなかったジョブ件数。
+    \item 宛先のメールアドレスは公開画面へ返さない。
+\end{itemize}
+
+\subsubsection*{処理内容}
+配信開始した試合の出場選手を調べ、そのいずれかをお気に入り登録している利用者を集める。
+同じ利用者が両選手を登録していても宛先を重複させず、その開始イベントに対して一通のメールを作成する。
+対象を抽出した後でも、送信前には停止アカウント、解除済み登録、非公開大会、URL未登録を確認する。
+配信状態を同じ値で更新しただけではイベントを増やさず、送信は共通通知モジュールへ委譲する。
+
+\subsubsection*{保存する際の条件}
+同じ試合の両選手を登録した利用者も集合演算で1宛先へする。
+キーは\texttt{イベントの識別キー:利用者ID}。
+公開範囲と停止アカウントを確認し、送信時にも解除状態を検証する。
+
+\subsubsection*{エラー時の対応}
+URLなしや非公開大会では送らない。同じ試合で2人を登録していても同一イベントのメールは1通とする。
+
+\subsubsection*{試験で確認すること}
+\textbf{M-23-T01（単体試験）}\\
+前提・操作：観戦者1が両競技者、観戦者2が片方を登録。\\
+期待する結果：対象人数=2、ジョブ2件。3件にしない。
+
+\textbf{M-23-T02（単体試験）}\\
+前提・操作：同じイベントを再処理。\\
+期待する結果：新規ジョブ件数=0、重複ジョブ件数=2。
+
+\textbf{M-23-T03（単体試験）}\\
+前提・操作：非公開大会/URLなし/状態が配信中でない。\\
+期待する結果：作成0件。
+
+\textbf{M-23-T04（単体試験）}\\
+前提・操作：作成後、送信前に登録解除。\\
+期待する結果：M-22の再確認で送信しない。
+
+
+\subsection*{M-24 料金プラン選択}
+\begin{table}[H]
+    \centering
+    \caption{M-24 料金プラン選択の概要}
+    \label{tab:m24_overview}
+    \begin{tabularx}{\linewidth}{|l|X|}
+        \hline
+        \rowcolor{tableblue}
+        \multicolumn{1}{|c|}{項目} & \multicolumn{1}{c|}{内容} \\ \hline
+        対応する機能 & 外部設計 3.6(a)・図49/料金・契約からの選択画面 \\ \hline
+        利用・呼出しの主体 & 大会主催者/広告非表示を契約する本人 \\ \hline
+        実装する処理 & 選べる料金プランを取得する（\texttt{get\_plan\_options}）\newline
+            プラン選択を確認する（\texttt{validate\_selection}）\\ \hline
+        実装先のファイル & \texttt{playline/billing/services.py} \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection*{入力する情報}
+\begin{itemize}
+    \item 契約種別：大会契約または広告非表示の月額契約。
+    \item 大会契約：対象大会、人数別プラン、任意の配信掲載プラン。月額契約：広告非表示プラン。
+    \item 月額と大会のプランを混ぜない。金額は画面の値を信用せず、料金マスタから取得する。
+\end{itemize}
+
+\subsubsection*{返す情報}
+\begin{itemize}
+    \item 提供中のプラン、既存契約の概要、選択が有効かどうか。
+    \item 有効な選択について、対象ID、選んだプラン、金額、人数上限を返す。
+\end{itemize}
+
+\subsubsection*{処理内容}
+大会契約の人数別プランと配信掲載は一つの大会見積に含め、広告非表示は別の月額見積にする。
+両方を同じ画面で選べる場合でも、確認する合計と適用範囲を混ぜない。
+料金はブラウザの表示値ではなく有効なマスタから取得する。
+人数上限があるプランでは大会定員と参加確定数を確認する。
+無制限はプランの種類が大会であることとプランの人数上限が未設定であることの両方で判定する。
+月額のOFF選択だけで既存の利用中契約を消去せず、解約操作として別に確認する。
+
+\subsubsection*{保存する際の条件}
+大会の大会定員と参加確定人数が人数別プランを超えないことを確認する。
+配信掲載は任意1件まで。
+月額に大会プラン・配信掲載を混在させない。
+マスタ停止時は新規選択不可、既存契約の表示は可能。
+
+\subsubsection*{エラー時の対応}
+対象大会なしは対象なしエラー（404）、権限なしは権限エラー（403）とする。
+未選択・異種プラン・停止中プランは入力エラー（400）、定員超過は競合エラー（409）とする。
+ブラウザからの価格は採用しない。
+
+  \subsubsection*{試験で確認すること}
+\textbf{M-24-T01（単体試験）}\\
+前提・操作：小規模\num{1000}、定員32、配信掲載\num{300}。\\
+期待する結果：金額配列\num{1000}と\num{300}。対象大会の主催者のみ有効。
+
+\textbf{M-24-T02（単体試験）}\\
+前提・操作：定員33で小規模/定員65で中規模。\\
+期待する結果：いずれもプランの人数上限超過として拒否。定員32/64は許可。
+
+\textbf{M-24-T03（単体試験）}\\
+前提・操作：月額契約に人数別プランIDや配信掲載プランIDを混在。\\
+期待する結果：契約とプランの種類が異なるため入力エラー。
+
+\textbf{M-24-T04（単体試験）}\\
+前提・操作：提供を停止したプラン/他人の大会。\\
+期待する結果：提供していないプランとして拒否または操作権限なし。
+
+
+\subsection*{M-25 契約確認と申込}
+\begin{table}[H]
+    \centering
+    \caption{M-25 契約確認と申込の概要}
+    \label{tab:m25_overview}
+    \begin{tabularx}{\linewidth}{|l|X|}
+        \hline
+        \rowcolor{tableblue}
+        \multicolumn{1}{|c|}{項目} & \multicolumn{1}{c|}{内容} \\ \hline
+        対応する機能 & 外部設計 3.6(b)・図49／契約内容確認画面 \\ \hline
+        利用・呼出しの主体 & 対象大会主催者／月額契約本人 \\ \hline
+        実装する処理 & 契約の見積を作る（\texttt{create\_quote}）\newline
+            契約申込を確定する（\texttt{apply\_contract}）\newline
+            外部決済を開始する（\texttt{start\_payment}）\newline
+            署名付き決済結果を処理する（\texttt{process\_payment\_event}） \\ \hline
+        実装先のファイル & \texttt{playline/billing/services.py} \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection*{入力する情報}
+\begin{itemize}
+    \item 見積作成：契約種別と選択プラン。見積は15分有効。
+    \item 申込確定：見積IDと、同じ申込の再送を区別する要求キー。
+    \item 決済開始：確定した申込のキー。
+    \item 決済通知：外部サービスからの署名付き結果。
+    \item 価格・適用範囲・期間はシステム側で決め、画面からの任意の金額は採用しない。
+\end{itemize}
+
+\subsubsection*{返す情報}
+\begin{itemize}
+    \item 見積：明細、合計、有効期限、利用期間。大会料金と月額料金は分ける。
+    \item 申込：申込キーと受付状態。決済が終わるまでは「未決済」を返す。
+    \item 決済開始：外部決済画面のURL、再試行が必要かどうか。
+    \item 決済通知：処理済みかどうか、同じ通知の再送かどうか。
+\end{itemize}
+
+\subsubsection*{処理内容}
+確認画面を表示した後に価格や権限が変わる可能性があるため、
+申込の確定時にも見積の所有者、期限、マスタ更新番号、対象大会を検証する。
+確認した内容と違う場合は新しい見積を提示し、勝手に違う金額で申込を作成しない。
+例えば小規模\num{1000}円と配信掲載\num{300}円の大会契約は合計\num{1300}円であり、広告非表示\num{300}円をその大会合計へ加えない。
+申込要求の再送には同じキーを使い、同じ結果を返す。
+未決済で受け付けた申込を、ブラウザの復帰だけで決済済みにしない。
+
+\subsubsection*{保存する際の条件}
+申込処理はDB保存までを責務とし、外部決済とは分離する。
+見積所有者・期限・価格更新番号・権限を再検証する。
+同じ申込の識別キーは同じ申込を返すが、別利用者による再利用は拒否する。
+決済済みへの変更は署名済みイベントと金額・通貨・取引IDの一致時のみ行う。
+
+\subsubsection*{エラー時の対応}
+見積期限切れ・価格改定・大会削除・権限喪失は競合エラー（409）とする。
+要求キー再送は同一申込を返す。同一期間の重複有効契約は作成しない。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{figures/図09_契約申込と外部決済の分離.pdf}
+    \caption{契約申込と外部決済の分離}
+    \label{fig:contact_pay}
+\end{figure}
+
+\subsubsection*{試験で確認すること}
+\textbf{M-25-T01（単体試験）}\\
+前提・操作：小規模\num{1000}＋配信掲載\num{300}、別に広告非表示\num{300}。\\
+期待する結果：大会見積合計金額=\num{1300}。月額見積=\num{300}。大会見積に月額を合算しない。
+
+\textbf{M-25-T02（単体試験）}\\
+前提・操作：見積の有効期限ちょうど、または見積後にマスタ料金・更新番号を変更。\\
+期待する結果：見積の期限切れとして拒否、または料金改定のため再確認を求める。契約行は0増。
+
+\textbf{M-25-T03（単体試験）}\\
+前提・操作：同一見積・同一要求キーで2回申込処理。\\
+期待する結果：同じ契約の申込結果。人数別と配信掲載の2明細だけで、4明細に増えない。
+
+\textbf{M-25-T04（単体試験）}\\
+前提・操作：保存後の決済開始処理でタイムアウト。\\
+期待する結果：保存された申込は未決済のまま。決済URLなし・再試行が必要という結果。同じキーで照会・再試行し二重決済を避ける。
+
+\textbf{M-25-T05（単体試験）}\\
+前提・操作：偽署名／金額不一致／通貨JPY以外。\\
+期待する結果：署名不正は拒否。照合不一致は保留し決済済みにしない。利用権も有効化しない。
+
+\textbf{M-25-T06（単体試験）}\\
+前提・操作：同じ決済済みイベントを再送、後に古い決済失敗イベントを受信。\\
+期待する結果：再送は同じ通知の再送として扱う。決済済みと契約明細を維持し、古い決済失敗で巻き戻さない。
+
+\textbf{M-25-T07（単体試験）}\\
+前提・操作：別利用者の見積・キー、または申込時に主催者権限を喪失。\\
+期待する結果：権限エラー（403）または対象なしエラー（404）。契約行は0増。
+
+
+\subsection*{M-26 契約状況と適用判定}
+\begin{table}[H]
+    \centering
+    \caption{M-26 契約状況と適用判定の概要}
+    \label{tab:m26_overview}
+    \begin{tabularx}{\linewidth}{|l|X|}
+        \hline
+        \rowcolor{tableblue}
+        \multicolumn{1}{|c|}{項目} & \multicolumn{1}{c|}{内容} \\ \hline
+        対応する機能 & 外部設計 3.6(c)・図50／契約状況画面 \\ \hline
+        利用・呼出しの主体 & 本人／対象大会主催者 \\ \hline
+        実装する処理 & 本人が閲覧できる契約を取得する（\texttt{list\_contracts}）\newline
+            広告非表示を適用できるか判定する（\texttt{is\_ad\_free}） \\ \hline
+        実装先のファイル & \texttt{playline/billing/selectors.py} \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsubsection*{入力する情報}
+\begin{itemize}
+    \item ログイン利用者本人の情報。大会契約を絞り込む場合は対象大会ID。
+    \item 有料機能の適用判定では現在時刻も使用する。
+\end{itemize}
+
+\subsubsection*{返す情報}
+\begin{itemize}
+    \item 大会契約と月額契約を分けた契約内容、保存済みの料金・期間、申込状態と決済状態。
+    \item 広告非表示の判定では「適用する／しない」の結果。未ログインなら適用しない。
+\end{itemize}
+
+\subsubsection*{処理内容}
+契約状況は現在のマスタ料金から再計算せず、申込時に保存した金額・適用範囲・期間を表示する。
+過去の契約の料金がマスタ改定に連動して変わることを防ぐためである。
+未契約も正常な状態として案内する。
+有料機能の適用では契約状態だけでなく、決済済みと期間内の条件も確認する。
+大会の特典は対象大会に限定し、広告非表示は契約した本人のサイト全体に適用する。
+他人の契約をID指定で閲覧できないよう、取得時から対象を限定する。
+
+\subsubsection*{保存する際の条件}
+有効条件は \texttt{決済状態=決済済み}、\texttt{状態=利用中}、かつ、現在時刻が利用開始時刻以降かつ有効期限より前とする。
+\texttt{期間終了時に解約する設定=はい} でも期間内は有効。
+別アカウント、未決済、期限ちょうど、期限切れは適用しない。
+広告非表示の適用判定における未認証利用者は「いいえ」とする。
+\texttt{list\_contracts} の未認証は認証エラー（401）とする。
+
+\subsubsection*{エラー時の対応}
+契約なしは正常応答（200）で未契約を表示する。
+他人の契約は対象なしエラー（404）とする。
+画面へ戻っただけの決済成功パラメータで利用中にしない。
+
+\subsubsection*{試験で確認すること}
+\textbf{M-26-T01（単体試験）}\\
+前提・操作：本人・決済済み／利用中・開始時刻ちょうど。\\
+期待する結果：広告非表示の適用判定は「はい」。終了時刻ちょうどでは「いいえ」。
+
+\textbf{M-26-T02（単体試験）}\\
+前提・操作：未決済、または他アカウントにのみ有効契約。\\
+期待する結果：「いいえ」。
+
+\textbf{M-26-T03（単体試験）}\\
+前提・操作：月額解約予定が「はい」、期限内。\\
+期待する結果：「はい」。期限を過ぎると「いいえ」。
+
+\textbf{M-26-T04（単体試験）}\\
+前提・操作：契約後にマスタ料金を変更して一覧取得。\\
+期待する結果：保存済み料金と期間を返す。契約なしは空配列の正常応答。
