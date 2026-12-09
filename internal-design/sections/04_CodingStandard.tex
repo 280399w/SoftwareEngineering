@@ -1,31 +1,36 @@
 \section{コーディング規約}
-規約は Python/Django、テンプレート、JavaScript/CSS、SQL に適用する。入力検証と認可を画面側だ
-けに置かず、フォームおよびサービス層で実施する。
+規約は Python/Django、テンプレート、JavaScript/CSS、SQLに適用する。
+入力検証と認可を画面側だけに置かず、フォームおよびサービス層で実施する。
+対象ごとの具体的な規約を表\ref{tab:coding_standards}に示す。
 
 \begin{table}[H]
   \centering
-  \begin{tabularx}{\linewidth}{|l|l|l|X|}
+  \caption{対象別のコーディング規約}
+  \label{tab:coding_standards}
+  \begin{tabularx}{\linewidth}{|l|X|}
     \hline
     \rowcolor{tableblue}
     \multicolumn{1}{|c|}{対象} & \multicolumn{1}{c|}{規約} \\ \hline
-    Python & UTF-8、インデント4スペース。変数・関数・モジュールはsnake_case、クラスはPascalCase、定
-    数はUPPER_SNAKE_CASE。公開サービス関数は型注釈を付ける。  \\ \hline
+    Python & UTF-8、インデント4スペース。変数・関数・モジュールは\texttt{snake\_case}、
+    クラスは\texttt{PascalCase}、定数は\texttt{UPPER\_SNAKE\_CASE}。
+    公開サービス関数は型注釈を付ける。  \\ \hline
     Django & ViewはHTTP入出力、Formは入力検証、Serviceは更新処理、Selectorは参照処理に分離する。
     Modelには永続化制約を定義する。  \\ \hline
-    HTML & 自動エスケープを維持し、ユーザー入力をsafeとして出力しない。更新フォームはPOSTとCSRFトークンを使用する。 \\ \hline
+    HTML & 自動エスケープを維持し、ユーザー入力を\texttt{safe}として出力しない。
+    更新フォームはPOSTとCSRFトークンを使用する。 \\ \hline
     JavaScript & フォーム補助と動画操作に使用する。価格・権限・勝敗の最終判定をクライアントだけで行わない。 \\ \hline
     CSS & 共通の余白・色・カード・ナビゲーションを変数化する。選択状態は色だけでなく文字やマークでも示す。  \\ \hline
     SQL & 通常はORMを使用する。生SQLが必要な場合はパラメータ束縛を必須とし、文字列連結で条件を作らない。  \\ \hline
     例外 & 入力、認証、認可、競合、外部連携を区別する。DB例外を握りつぶさずロールバック後に安全な表示へ変換する。 \\ \hline
-    日付と料金 & 保存はUTC、画面はAsia/Tokyo。日付境界と月末を試験する。金額は円単位の整数で計算し浮動小数点を使用しない。 \\ \hline
+    日付と料金 & 保存はUTC、画面は\texttt{Asia/Tokyo}。日付境界と月末を試験する。
+    金額は円単位の整数で計算し浮動小数点を使用しない。 \\ \hline
   \end{tabularx}
 \end{table}
 
 \subsection*{レビューとログ}
-変更はGitで管理し、別担当者が権限確認・入力境界・同時実行・個人情報露出をレビューする。マイ
-グレーションとアプリの変更を同じ変更単位で提出する。
+変更はGitで管理し、別担当者が権限確認・入力境界・同時実行・個人情報露出をレビューする。
+マイグレーションとアプリの変更を同じ変更単位で提出する。
 
-ログには request_id、module_id、操作利用者 ID、対象 ID、結果コード、処理時間を記録する。パス
-ワード、token、セッション ID、再設定 URL、カード情報、秘密鍵、メール本文の機密情報を記録しな
-い。
+ログには\texttt{request\_id}、\texttt{module\_id}、操作利用者ID、対象ID、結果コード、処理時間を記録する。
+パスワード、\texttt{token}、セッションID、再設定URL、カード情報、秘密鍵、メール本文の機密情報を記録しない。
 
