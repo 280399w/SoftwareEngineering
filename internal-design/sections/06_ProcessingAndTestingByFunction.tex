@@ -394,7 +394,7 @@
 日時は参加受付開始、受付終了、開催開始、終了予定の順序を検証する。開催中に方式を変更すると既存の組み合わせと矛盾するため拒否する。定員を小さくする場合は既存の参加確定数を下回らないことと、料金プランの上限を同時に確認する。
 
 \subsubsection*{保存する際の条件}
-\texttt{\detokenize{entry_start<entry_end}}\texttt{\detokenize{<=event_date<event_end}}。\texttt{\detokenize{checkin_start<checkin_end}}かつ開催日JST内。更新は更新番号一致が必要。開催中の開催方式変更、参加人数以下への不正な定員縮小は現在の状態と競合。
+\texttt{\detokenize{entry_start<entry_end}とする。}\texttt{\detokenize{<=event_date<event_end}}。\texttt{\detokenize{checkin_start<checkin_end}}かつ開催日JST内。更新は更新番号一致が必要。開催中の開催方式変更、参加人数以下への不正な定員縮小は現在の状態と競合。
 
 \subsubsection*{エラー時の対応}
 受付開始≧受付終了、受付終了＞開催日時、開催終了≦開催開始、定員1未満は入力エラー（400）。進行中の方式変更・既存登録数を下回る定員変更は409。
