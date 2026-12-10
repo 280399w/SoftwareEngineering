@@ -51,6 +51,14 @@
 L1は業務ごとのDjangoアプリ、L2は実装・受入の単位となるサービス関数群、L3は検証・計算・データアクセス・外部接続の部品を指す。
 M-01〜M-26はL2の識別子であり、その中に複数の公開関数を持つ場合がある。
 
+\begin{figure}[H]
+    \centering
+    
+    \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{figures/abc_1.pdf}
+    \caption{パスワード再設定申請}
+    \label{fig:abc}
+\end{figure}
+
 使用する言語はPython、WebフレームワークはDjango、保存先はMySQLである。
 画面はDjangoテンプレートとHTML/CSS、必要な画面補助だけをJavaScriptで実装する。
 Next.js・Java/JSPの実装を担当者が別途選択する構成ではない。
