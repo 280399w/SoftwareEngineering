@@ -1,23 +1,53 @@
 \documentclass[a4paper]{ltjsarticle}
 
-% --- 共通パッケージ設定 ---
-\usepackage{graphicx}
+% --- 1. フォント設定 ---
+\usepackage{fontspec}
+\setmonofont{Inconsolatazi4}
+
+% --- 2. 数式・単位 ---
 \usepackage{amsmath,amssymb}
-\usepackage{url}
-\usepackage{float}
 \usepackage{siunitx}
 \sisetup{
   group-separator={,},
   group-minimum-digits=4,
   mode=text
 }
-\usepackage{pgf-pie}
-\usepackage{pgfplots}
-\usepackage{tabularx}
+
+% --- 3. 図・グラフ・色 ---
+\usepackage{graphicx}
+\usepackage{float}
 \usepackage[table]{xcolor}
+\usepackage{pgfplots}
+\usepackage{pgf-pie}
 \pgfplotsset{compat=1.18}
 \usetikzlibrary{shapes.geometric, arrows.meta, positioning}
 
+% --- 4. 表組 ---
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% --- 5. ソースコード表示 ---
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\small,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  stepnumber=1,
+  numbersep=8pt,
+  frame=tb,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  tabsize=4
+}
+
+% --- 6. URL・リンク ---
+\usepackage{url}
+
+% --- 7. 色・独自マクロ定義 ---
 \definecolor{tableblue}{rgb}{0.8, 0.9, 1.0}
 
 \newcommand{\DBTable}[4]{%
@@ -41,10 +71,6 @@
     #4
   \end{itemize}
 }
-
-\usepackage{longtable}
-\usepackage{booktabs}
-\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 
 % \renewcommand{\arraystretch}{1.35}
 

@@ -1,36 +1,136 @@
 \section{コーディング規約}
-規約は Python/Django、テンプレート、JavaScript/CSS、SQLに適用する。
-入力検証と認可を画面側だけに置かず、フォームおよびサービス層で実施する。
-対象ごとの具体的な規約を表\ref{tab:coding_standards}に示す。
+本規約は、Play Lineの可読性・保守性・安全性を揃えるために定める。
+Python公式のスタイルガイド（PEP~8）とDjango公式のコーディング規約を基準とし、
+本システム固有の構成とセキュリティ要件を加える。
+規約のうち機械で検査できるものはツールで自動検査し、できないものはレビューで確認する。
+検査方法は表~\ref{tab:coding_rules_lang}および表~\ref{tab:coding_rules_ops}の「検査」列と
+表~\ref{tab:coding_check}に示す。
+
+\subsection{全体規約}
+\begin{itemize}
+    \item 文字コードはUTF-8（BOMなし）、改行はLFとする。識別子は英語、コメントと\texttt{docstring}は日本語で書く。
+    \item DB接続情報、\texttt{SECRET\_KEY}、メール・決済の秘密鍵、暗号化鍵は環境変数から読み込み、コードへ直書きしない。
+    \item 入力検証と認可は、画面側（HTML・JavaScript）に依存せず、必ずサーバ側のフォーム層とサービス層で行う。
+    \item 日時はUTC（\texttt{DATETIME(6)}）で保存し、画面では\texttt{Asia/Tokyo}で表示する。
+        期間は開始時刻を含み終了時刻を含まない半開区間とする。
+    \item 金額は円単位の整数（\texttt{int}）で扱い、\texttt{float}を使わない。得点・件数・IDも整数とする。
+    \item 文字数はUnicodeコードポイント数で数える。パスワードは前後空白の除去や途中切り捨てを行わない。
+    \item 状態コード、ページ件数（大会20件・動画6件）、有効期限（30分・15分）などは定数または設定値とし、直書きしない。
+\end{itemize}
+
+\subsection{命名規約}
+識別子・ファイル・URLの命名規約を表~\ref{tab:naming}に示す。
+
+\begin{table}[H]
+    \centering
+    \caption{命名規約}
+    \label{tab:naming}
+    \begin{tabularx}{\linewidth}{|L{3.6cm}|L{4.8cm}|X|}
+        \hline
+        \rowcolor{tableblue}
+        \multicolumn{1}{|c|}{対象} & \multicolumn{1}{c|}{ケース} & \multicolumn{1}{c|}{例} \\ \hline
+        モデル・フォーム・例外クラス & PascalCase（モデルは単数形、フォームは\texttt{Form}、例外は\texttt{Error}で終える） & \texttt{Tournament}, \texttt{EntryForm}, \texttt{ConflictError} \\ \hline
+        アプリ・モジュール・ファイル & snake\_case & \texttt{accounts}, \texttt{tournament\_\allowbreak detail.html} \\ \hline
+        関数・メソッド・変数・フィールド & snake\_case（View関数は\texttt{\_view}で終える） & \texttt{register\_user}, \texttt{tournament\_\allowbreak list\_view}, \texttt{event\_date} \\ \hline
+        定数 & UPPER\_SNAKE\_CASE & \texttt{PASSWORD\_\allowbreak RESET\_TIMEOUT} \\ \hline
+        DBテーブル名 & 設計書どおりの複数形snake\_case（\texttt{Meta.db\_table}で明示） & \texttt{users}, \texttt{checkin\_logs} \\ \hline
+        URLパス・CSSクラス & kebab-case & \texttt{/accounts/\allowbreak password-reset/}, \texttt{.match-card} \\ \hline
+        JavaScriptの変数・関数 & camelCase & \texttt{submitButton}, \texttt{handleSubmit} \\ \hline
+        テストファイル・関数 & \texttt{test\_}で始め、関数名に試験IDを含める & \texttt{test\_m01\_t01\_\allowbreak register\_success} \\ \hline
+    \end{tabularx}
+\end{table}
+
+\subsection{層ごとの責務}
+依存方向は\texttt{View} $\to$ \texttt{Form / Service / Selector} $\to$ \texttt{Model}の一方向とし、逆向きの依存と循環参照を禁止する。
+各ファイルの責務を表~\ref{tab:coding_layers}に示す。
 
 \begin{table}[H]
   \centering
-  \caption{対象別のコーディング規約}
-  \label{tab:coding_standards}
+  \caption{層ごとの責務}
+  \label{tab:coding_layers}
   \begin{tabularx}{\linewidth}{|l|X|}
     \hline
     \rowcolor{tableblue}
-    \multicolumn{1}{|c|}{対象} & \multicolumn{1}{c|}{規約} \\ \hline
-    Python & UTF-8、インデント4スペース。変数・関数・モジュールは\texttt{snake\_case}、
-    クラスは\texttt{PascalCase}、定数は\texttt{UPPER\_SNAKE\_CASE}。
-    公開サービス関数は型注釈を付ける。  \\ \hline
-    Django & ViewはHTTP入出力、Formは入力検証、Serviceは更新処理、Selectorは参照処理に分離する。
-    Modelには永続化制約を定義する。  \\ \hline
-    HTML & 自動エスケープを維持し、ユーザー入力を\texttt{safe}として出力しない。
-    更新フォームはPOSTとCSRFトークンを使用する。 \\ \hline
-    JavaScript & フォーム補助と動画操作に使用する。価格・権限・勝敗の最終判定をクライアントだけで行わない。 \\ \hline
-    CSS & 共通の余白・色・カード・ナビゲーションを変数化する。選択状態は色だけでなく文字やマークでも示す。  \\ \hline
-    SQL & 通常はORMを使用する。生SQLが必要な場合はパラメータ束縛を必須とし、文字列連結で条件を作らない。  \\ \hline
-    例外 & 入力、認証、認可、競合、外部連携を区別する。DB例外を握りつぶさずロールバック後に安全な表示へ変換する。 \\ \hline
-    日付と料金 & 保存はUTC、画面は\texttt{Asia/Tokyo}。日付境界と月末を試験する。
-    金額は円単位の整数で計算し浮動小数点を使用しない。 \\ \hline
+    \multicolumn{1}{|c|}{ファイル} & \multicolumn{1}{c|}{責務} \\ \hline
+    \texttt{views.py} & HTTP要求の受付と応答（HTML・JSON・303リダイレクト）への変換のみを行う。業務ロジックとDB更新を書かない。ビューは原則として関数ベースとし、更新要求はPOSTと303を基本とする。 \\ \hline
+    \texttt{forms.py} & 型変換・形式検証・未知項目の拒否を行い、更新を許す項目だけを明示する。 \\ \hline
+    \texttt{services.py} & 更新、業務ルール検証、認可確認、トランザクション管理を担当する。セッション操作を除き\texttt{HttpRequest}を受け取らず、HTTP応答も返さない。 \\ \hline
+    \texttt{selectors.py} & 参照・検索・集計のみを行い、状態を変更しない。 \\ \hline
+    \texttt{dto.py} & 層間で受け渡す型を定義する。モデル全体を画面へ返さず、必要な項目だけを詰め替える。 \\ \hline
   \end{tabularx}
 \end{table}
 
-\subsection*{レビューとログ}
-変更はGitで管理し、別担当者が権限確認・入力境界・同時実行・個人情報露出をレビューする。
-マイグレーションとアプリの変更を同じ変更単位で提出する。
+\subsection{対象別の規約}
 
-ログには\texttt{request\_id}、\texttt{module\_id}、操作利用者ID、対象ID、結果コード、処理時間を記録する。
-パスワード、\texttt{token}、セッションID、再設定URL、カード情報、秘密鍵、メール本文の機密情報を記録しない。
+\subsubsection{言語・画面別の規約}
+言語および画面テンプレートに関する規約を表~\ref{tab:coding_rules_lang}に示す。
 
+\begin{table}[H]
+  \centering
+  \caption{言語・画面別の規約}
+  \label{tab:coding_rules_lang}
+  \begin{tabularx}{\linewidth}{|l|X|l|}
+    \hline
+    \rowcolor{tableblue}
+    \multicolumn{1}{|c|}{対象} & \multicolumn{1}{c|}{規約} & \multicolumn{1}{c|}{検査} \\ \hline
+    Pythonの書式 & インデントは半角スペース4つ（タブ不可）、1行は最大100文字とする。公開するサービス関数・セレクタ関数とDTOに型注釈を付ける。\texttt{import}は標準・サードパーティ・プロジェクト内の順に空行で区切り、未使用を残さない。 & 自動 \\ \hline
+    Django models & 外部キーは原則\texttt{on\_delete=models.PROTECT}とする。状態コード（\texttt{choices}）はモデル内の定数にする。\texttt{Meta}に\texttt{db\_table}・一意制約・インデックス・並び順を明示する。主キーは\texttt{AutoField}に統一する。大会・試合・契約・履歴は物理削除せず状態で管理する。 & レビュー \\ \hline
+    HTML & 自動エスケープを維持し、ユーザー入力に\texttt{|safe}や\texttt{\{\% autoescape off \%\}}を使わない。更新フォームは\texttt{method="post"}と\texttt{\{\% csrf\_token \%\}}を使う。静的ファイルは\texttt{\{\% static \%\}}で参照し、共通骨格は\texttt{base.html}に置く。外部URLへのリンクには\texttt{rel="noopener noreferrer"}を付ける。公開画面にメールアドレス・氏名・決済取引ID・内部承認状態・修正理由を出さない。インデントは半角スペース2つ。 & 自動＋レビュー \\ \hline
+    JavaScript & フォーム補助と動画操作に限る。価格・権限・勝敗・順位・受付期間の判定をクライアントだけで行わない。\texttt{const}を優先し\texttt{var}は使わず、比較は\texttt{===}とする。ユーザー由来の文字列は\texttt{innerHTML}でなく\texttt{textContent}で出力する。本番に\texttt{console.log}と\texttt{debugger}を残さない。 & レビュー \\ \hline
+    CSS & 色・余白・角丸・フォントは\texttt{:root}の変数にする。クラスセレクタを主とし、IDセレクタと\texttt{!important}を避ける。選択中・進行中・終了済みなどの状態は、色だけでなく文字やマークでも示す。インデントは半角スペース2つ。 & レビュー \\ \hline
+  \end{tabularx}
+\end{table}
+
+\subsubsection{処理・運用別の規約}
+データ操作・例外処理・排他制御・ログに関する規約を表~\ref{tab:coding_rules_ops}に示す。
+
+\begin{table}[H]
+  \centering
+  \caption{処理・運用別の規約}
+  \label{tab:coding_rules_ops}
+  \begin{tabularx}{\linewidth}{|l|X|l|}
+    \hline
+    \rowcolor{tableblue}
+    \multicolumn{1}{|c|}{対象} & \multicolumn{1}{c|}{規約} & \multicolumn{1}{c|}{検査} \\ \hline
+    SQL・検索 & 通常はORMを使う。生SQLが必要な場合はパラメータ束縛を必須とし、文字列連結で組み立てない。一覧は\texttt{select\_related}・\texttt{prefetch\_\allowbreak related}とページネーションでN+1を避ける。 & 自動＋レビュー \\ \hline
+    例外 & 入力（400）・認証（401）・認可（403）・対象なし（404）・競合（409）・期限切れ（410）・回数制限（429）・外部障害（503）を業務例外クラスで区別する。空の\texttt{except}を禁止し、DB例外はロールバック後に内部情報を含まない応答へ変換する。 & 自動＋レビュー \\ \hline
+    排他制御 & 定員判定と参加登録、結果確定と進行反映、業務更新と通知ジョブ登録は同一の\texttt{transaction.atomic()}内で確定する。複数行のロックはID昇順などの統一順序で\texttt{select\_for\_\allowbreak update()}を取得する。更新は\texttt{version}を照合し、不一致は409とする。メール送信・外部決済などの外部通信はトランザクションの外で行う。 & レビュー \\ \hline
+    ログ & \texttt{request\_id}、\texttt{module\_id}、操作利用者ID、対象ID、結果コード、処理時間を記録する。パスワード、\texttt{token}、再設定URL、セッションID、カード情報、秘密鍵、メール本文の機密情報はログと画面へ出力しない。 & レビュー \\ \hline
+  \end{tabularx}
+\end{table}
+
+\subsection{試験・自動検査・レビュー}
+試験は\texttt{pytest}で実行する。試験名には試験IDを含める。
+時刻・並べ替え・メール・決済の結果は代替処理で固定し、本番の外部サービスへの通信を単体試験に含めない。
+同時実行とロールバックは、独立したDB接続を使う結合試験で確認する。
+日付境界（月末・年末・うるう年・UTCとJSTの境界）と金額計算は必ず試験する。
+
+\begin{table}[H]
+    \centering
+    \caption{自動検査の一覧}
+    \label{tab:coding_check}
+    \begin{tabularx}{\linewidth}{|L{5.6cm}|X|}
+        \hline
+        \rowcolor{tableblue}
+        \multicolumn{1}{|c|}{ツール} & \multicolumn{1}{c|}{確認する内容} \\ \hline
+        \texttt{ruff check} / \texttt{ruff format --check} & 命名、\texttt{import}順、未使用コード、型注釈の有無、行長、生SQLの文字列連結 \\ \hline
+        \texttt{mypy} & 型注釈の整合 \\ \hline
+        \texttt{djlint} & テンプレートの書式と危険な記述（\texttt{|safe}など） \\ \hline
+        \texttt{bandit} & セキュリティ上危険な書き方 \\ \hline
+        \texttt{manage.py makemigrations --check} & モデル変更に対するマイグレーションの欠落 \\ \hline
+        \texttt{pytest} & 試験の成功 \\ \hline
+    \end{tabularx}
+\end{table}
+
+自動検査はcommit時とPull Request時に実行する。
+変更は機能・修正ごとのブランチで行い、\texttt{main}への直接pushを禁止してPull Requestを必須とする。
+自動検査がすべて成功し、レビューが承認された変更だけを取り込む。
+モデルの変更とマイグレーションは同じ変更単位で提出する。
+
+作成者以外の担当者が、次の4観点を重点的に確認する。
+\begin{itemize}
+    \item 権限・本人確認
+    \item 入力境界（文字数・日時の前後関係・人数上限）
+    \item 同時実行・整合性（ロックと\texttt{version}の照合）
+    \item 情報露出の防止（公開画面・ログ）
+\end{itemize}
