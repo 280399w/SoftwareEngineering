@@ -348,13 +348,15 @@
     event\_id & VARCHAR(255) & NN・UQ1 & 外部イベントID \\ \hline
     application\_key & CHAR(36) & NN & 申込キー \\ \hline
     transaction\_id & VARCHAR(255) & NN & 外部取引ID \\ \hline
-    amount\_yen & INT & NN & 確定金額 \\ \hline
+    amount\_yen & INT & NN & 確定金額（円） \\ \hline
+    currency & CHAR(3) & NN & 通貨コード（ISO 4217、例：JPY） \\ \hline
     event\_type & VARCHAR(30) & NN & \texttt{paid}/\texttt{failed}/\texttt{cancelled} \\ \hline
     processed\_at & DATETIME(6) & NULL可 & 処理成功時刻 \\ \hline
     received\_at & DATETIME(6) & NN & 受信時刻 \\ \hline
 }{
     \item \texttt{UQ1(provider, event\_id)} を設定する。
     \item 署名検証後にイベントを記録し、金額・通貨・対象を照合する。
+    \item 通貨コードにはISO 4217に準拠した3文字のコードを保存する。初期設計ではJPYのみを使用する。
     \item カード番号、セキュリティコード、認証秘密情報は保存しない。
 }
 
