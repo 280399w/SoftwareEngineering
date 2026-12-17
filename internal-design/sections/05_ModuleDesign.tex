@@ -53,10 +53,12 @@ M-01〜M-26はL2の識別子であり、その中に複数の公開関数を持�
 
 \begin{figure}[H]
     \centering
-    
-    \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{figures/abcd_1.pdf}
+    \includegraphics[width=\linewidth, height=0.85\textheight, keepaspectratio]{figures/05/architecture_layers.pdf}
+
+    \vspace{4pt}
+    {\footnotesize ひとまとまりの保存はL2が担当。共通処理から画面を直接操作せず、各関数の入力・出力を試験する。}
     \caption{実装階層と依存方向}
-    \label{fig:abcd}
+    \label{fig:architecture_layers}
 \end{figure}
 
 使用する言語はPython、WebフレームワークはDjango、保存先はMySQLである。
@@ -157,9 +159,14 @@ L2関数は\texttt{HttpRequest}を必要とするM-02を除いてHTTP応答を�
 複数の機能から同じ規則を利用できるよう、検証と計算を共通処理へまとめる。
 以下は、入力値だけで結果を確かめられる試験条件である。
 
+\subsection*{回数制限}
+要求の種類と本人・接続元の識別値で回数を管理する。
+同じ保存行をロックして更新し、同時要求でも制限をすり抜けないようにする。
+待機が必要なら残り秒数を返す。
+
 \subsection*{メールの整理}
-前後空白を除いて小文字で照合し、形式と1〜256文字を確認する。\\
-「\texttt{ SORA@EXAMPLE.COM }」は「\texttt{sora@example.com}」にする。
+メールアドレスの形式と1〜256文字を確認する。\\
+「\texttt{ SOra@EXAMPLE.COM }」は「\texttt{ SOra@example.com }」にする。
 空欄や「\texttt{abc}」は入力エラー。
 
 \subsection*{パスワードの検証}
@@ -168,8 +175,7 @@ L2関数は\texttt{HttpRequest}を必要とするM-02を除いてHTTP応答を�
 
 \subsection*{所有者の確認}
 未ログインなら認証を求める。
-ログイン済みでも対象の所有者と異なれば拒否する。
-画面からの所有者IDの指定だけで許可しない。
+自身のアカウントにログイン済みでも、ユーザー自身のデータ以外は扱えないようにする。
 
 \subsection*{外部URLの検証}
 未指定は未設定として扱う。
@@ -217,11 +223,6 @@ L2関数は\texttt{HttpRequest}を必要とするM-02を除いてHTTP応答を�
 \subsection{外部サービスとの接続}
 実際の外部サービスを呼ぶ部分は専用の接続処理にまとめる。
 業務処理へサービス固有の送信手順を直接書き込まず、試験では結果を固定した代替処理へ置き換える。
-
-\subsection*{回数制限}
-要求の種類と本人・接続元の識別値で回数を管理する。
-同じ保存行をロックして更新し、同時要求でも制限をすり抜けないようにする。
-待機が必要なら残り秒数を返す。
 
 \subsection*{メール用の暗号化}
 再設定リンクの秘密情報は、送信専用の鍵で暗号化して一時保存する。
