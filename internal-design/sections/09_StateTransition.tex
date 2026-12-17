@@ -33,6 +33,27 @@
 \end{longtable}
 \normalsize
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{figures/16_toname.pdf}
+    \caption{大会と競技者受付の状態遷移}
+    \label{fig:toname}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{figures/17_battle.pdf}
+    \caption{試合状態の遷移}
+    \label{fig:battle}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{figures/18_contact.pdf}
+    \caption{契約と決済の状態遷移}
+    \label{fig:contact}
+\end{figure}
+
 \subsection{トランザクション境界と排他制御}
 大会の定員判定と参加登録は、同一トランザクション内で実行する。
 参加登録時には対象大会のレコードをロックして最新の参加人数を確認し、定員に達していない場合に限り登録する。
