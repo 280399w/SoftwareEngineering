@@ -72,10 +72,13 @@
   \end{itemize}
 }
 
+% 章ファイルを必ず改ページしてから読み込むマクロ
+\newcommand{\sectioninput}[1]{\clearpage\input{#1}}
+
 % \renewcommand{\arraystretch}{1.35}
 
 % --- タイトル設定 ---
-\title{プロジェクト提案書}
+\title{内部設計書}
 \author{}
 \date{\today}
 
@@ -97,7 +100,7 @@
     \vspace{3.5cm}
 
     % 版数
-    {\Large 第 1.0 版 \par}
+    {\Large 第 2.0 版 \par}
 
     \vfill % 以下の要素をページ下部へ配置
 
@@ -120,18 +123,18 @@
 \clearpage
 
 % --- 各章の読み込み ---
-\input{sections/01_Introduction.tex}  % はじめに
-\input{sections/02_SystmOverview.tex} % システム概要
-\input{sections/03_Environment.tex} % 環境
-\input{sections/04_CodingStandard.tex} % コーディング規約
-\input{sections/05_ModuleDesign.tex} % モジュール設計
-\input{sections/06_ProcessingAndTestingByFunction.tex}  %機能ごとの処理と試験
-\input{sections/07_DatabaseDesign.tex}  % データベース設計
-\input{sections/08_HTTPInterface.tex} % HTTPインタフェース
-\input{sections/09_StateTransition.tex} % 状態遷移と同時更新
-\input{sections/10_CommonProcessing.tex}  % 共通処理と外部連携
-\input{sections/11_TestAndExternal.tex} % 試験と外部設計への対応
-\input{sections/12_Consistency.tex} % 整合方針と確認事項
-\input{sections/13_References.tex} % 参照資料
+\sectioninput{sections/01_Introduction.tex}  % はじめに
+\sectioninput{sections/02_SystemOverview.tex} % システム概要
+\sectioninput{sections/03_Environment.tex} % 環境
+\sectioninput{sections/04_CodingStandard.tex} % コーディング規約
+\sectioninput{sections/05_ModuleDesign.tex} % モジュール設計
+\sectioninput{sections/06_ProcessingAndTestingByFunction.tex}  % 機能ごとの処理と試験
+\sectioninput{sections/07_DatabaseDesign.tex}  % データベース設計
+\sectioninput{sections/08_HTTPInterface.tex} % HTTPインタフェース
+\sectioninput{sections/09_StateTransition.tex} % 状態遷移と同時更新
+\sectioninput{sections/10_CommonProcessing.tex}  % 共通処理と外部連携
+\sectioninput{sections/11_TestAndExternal.tex} % 試験と外部設計への対応
+\sectioninput{sections/12_Consistency.tex} % 整合方針と確認事項
+\sectioninput{sections/13_References.tex} % 参照資料
 
 \end{document}

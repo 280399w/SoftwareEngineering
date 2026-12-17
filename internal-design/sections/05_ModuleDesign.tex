@@ -53,10 +53,12 @@ M-01〜M-26はL2の識別子であり、その中に複数の公開関数を持�
 
 \begin{figure}[H]
     \centering
-    
-    \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{figures/abcd_1.pdf}
+    \includegraphics[width=\linewidth, height=0.85\textheight, keepaspectratio]{figures/05/architecture_layers.pdf}
+
+    \vspace{4pt}
+    {\footnotesize ひとまとまりの保存はL2が担当。共通処理から画面を直接操作せず、各関数の入力・出力を試験する。}
     \caption{実装階層と依存方向}
-    \label{fig:abcd}
+    \label{fig:architecture_layers}
 \end{figure}
 
 使用する言語はPython、WebフレームワークはDjango、保存先はMySQLである。

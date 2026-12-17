@@ -262,9 +262,19 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{figures/fig_m04_flow.pdf}
+    \includegraphics[width=\linewidth, height=0.80\textheight, keepaspectratio]{figures/06/m04_password_reset_request.pdf}
+    
+    \vspace{4pt}
+    \begingroup
+    \footnotesize
+    \begin{tabularx}{\linewidth}{@{}l@{}X@{}}
+        注： & 未登録・停止中でも送信受付の表示を変えない。\\
+             & DB保存の失敗時は要求とジョブを共に取り消す。\\
+             & 形式不正は修正して再送信、回数制限超過は待機後に再申請する。
+    \end{tabularx}
+    \endgroup
     \caption{パスワード再設定申請}
-    \label{fig:m04_flow}
+    \label{fig:m04_password_reset_request}
 \end{figure}
 
 \subsubsection*{試験で確認すること}
@@ -334,9 +344,19 @@
 
 \begin{figure}[H]
     \centering
-   \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{figures/fig_m05_flow.pdf}
+   \includegraphics[width=\linewidth, height=0.80\textheight, keepaspectratio]{figures/06/m05_password_reset_confirm.pdf}
+   
+    \vspace{4pt}
+    \begingroup
+    \footnotesize
+    \begin{tabularx}{\linewidth}{@{}l@{}X@{}}
+        注： & 有効期限ちょうどは無効。\\
+             & 同時更新はロック後の検証で片方だけ成功する。\\
+             & 本図ではURLに含まれる確認用トークンを含めて「リンク」と表記する。
+    \end{tabularx}
+    \endgroup
     \caption{パスワード更新}
-    \label{fig:m05_flow}
+    \label{fig:m05_password_reset_confirm}
 \end{figure}
 
 \subsubsection*{試験で確認すること}
@@ -578,9 +598,17 @@
 
 \begin{figure}[H]
     \centering
-    % \includegraphics[width=0.9\linewidth]{}
+    \includegraphics[width=\linewidth, height=0.80\textheight, keepaspectratio]{figures/06/m09_tournament_registration.pdf}
+
+    \vspace{4pt}
+    \begingroup
+    \footnotesize
+    \begin{tabularx}{\linewidth}{@{}l@{}X@{}}
+        注： & 残り1枠へ同時申込しても、同じ大会行のロックで定員超過を防ぐ。
+    \end{tabularx}
+    \endgroup
     \caption{大会参加登録と定員制御}
-    \label{fig:m09_flow}
+    \label{fig:m09_tournament_registration}
 \end{figure}
 
 \subsubsection*{試験で確認すること}
@@ -773,9 +801,19 @@
 
 \begin{figure}[H]
     \centering
-   \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{figures/fig_m12_flow.pdf}
+    \includegraphics[width=\linewidth, height=0.80\textheight, keepaspectratio]{figures/06/m12_bracket_confirmation.pdf}
+
+    \vspace{4pt}
+    \begingroup
+    \footnotesize
+    \begin{tabularx}{\linewidth}{@{}l@{}X@{}}
+        注： & プレビューは15分有効。2人未満・方式不明は入力エラー（400）、進行中の再生成・二重確定は競合（409）とする。\\
+             & 確定時の再検証と一括保存（不戦勝のM-14による次枠反映を含む）は、同一トランザクション内で行う。\\
+             & 並べ替えは試験用の代替処理で順序を固定して検証する。
+    \end{tabularx}
+    \endgroup
     \caption{対戦表のプレビューと確定}
-    \label{fig:m12_flow}
+    \label{fig:m12_bracket_confirmation}
 \end{figure}
 
 \subsubsection*{試験で確認すること}
@@ -846,9 +884,18 @@
 
 \begin{figure}[H]
     \centering
- \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{figures/fig_m13_flow.pdf}
+    \includegraphics[width=\linewidth, height=0.80\textheight, keepaspectratio]{figures/06/m13_result_approval.pdf}
+
+    \vspace{4pt}
+    \begingroup
+    \footnotesize
+    \begin{tabularx}{\linewidth}{@{}l@{}X@{}}
+        注： & 結果確定（M-14呼出）と得点・履歴・進行の保存は、同一トランザクション内で行う。\\
+             & 報告・修正依頼・得点訂正では確定せず、相手または当事者の再確認を待つ。
+    \end{tabularx}
+    \endgroup
     \caption{結果報告と相手承認}
-    \label{fig:m13_flow}
+    \label{fig:m13_result_approval}
 \end{figure}
 
 \subsubsection*{試験で確認すること}
@@ -924,9 +971,18 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{figures/図07_確定結果の進行反映.pdf}
+    \includegraphics[width=\linewidth, height=0.80\textheight, keepaspectratio]{figures/06/m14_match_progression.pdf}
+
+    \vspace{4pt}
+    \begingroup
+    \footnotesize
+    \begin{tabularx}{\linewidth}{@{}l@{}X@{}}
+        注： & 訂正で勝者が変わらない場合は次枠を保つ。\\
+             & 3人以上の同率を不安定な循環順に並べない。
+    \end{tabularx}
+    \endgroup
     \caption{確定結果の進行反映}
-    \label{fig:progress}
+    \label{fig:m14_match_progression}
 \end{figure}
 
 \subsubsection*{試験で確認すること}
@@ -1454,9 +1510,18 @@ URL未登録は「配信情報なし」。
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{figures/図08_通知ジョブの再試行.pdf}
+    \includegraphics[width=\linewidth, height=0.80\textheight, keepaspectratio]{figures/06/m22_notification_retry.pdf}
+
+    \vspace{4pt}
+    \begingroup
+    \footnotesize
+    \begin{tabularx}{\linewidth}{@{}l@{}X@{}}
+        注： & 初回1回＋再試行3回が上限。\\
+             & 外部受付直後の障害では厳密な1回配信を保証できないため、提供側キーも利用する。
+    \end{tabularx}
+    \endgroup
     \caption{通知ジョブの再試行}
-    \label{fig:call}
+    \label{fig:m22_notification_retry}
 \end{figure}
 
 \subsubsection*{試験で確認すること}
@@ -1668,9 +1733,18 @@ URLなしや非公開大会では送らない。同じ試合で2人を登録し�
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth, height=0.95\textheight, keepaspectratio]{figures/図09_契約申込と外部決済の分離.pdf}
+    \includegraphics[width=\linewidth, height=0.80\textheight, keepaspectratio]{figures/06/m25_contract_payment.pdf}
+
+    \vspace{4pt}
+    \begingroup
+    \footnotesize
+    \begin{tabularx}{\linewidth}{@{}l@{}X@{}}
+        注： & ブラウザの決済成功画面への復帰だけでは決済済みにしない。\\
+             & 古い失敗イベントで決済済みを巻き戻さない。
+    \end{tabularx}
+    \endgroup
     \caption{契約申込と外部決済の分離}
-    \label{fig:contact_pay}
+    \label{fig:m25_contract_payment}
 \end{figure}
 
 \subsubsection*{試験で確認すること}
