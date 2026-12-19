@@ -1,8 +1,42 @@
 \section{データベース設計}
 \subsection{設計方針とテーブル構成}
 外部設計書の14個の業務テーブルを維持し、内部処理に必要な6個の補助テーブルを追加する。
-全体のER図は外部設計書を参照することとし、外部設計から追加・具体化した主な関係を表\ref{tab:db_added_relations}に示す。
+追加・変更したカラムおよびリレーションを反映した業務14テーブルのER図を図\ref{fig:er_business}に、
+補助6テーブルのER図を図\ref{fig:er_auxiliary}に示す。
+また、外部設計から追加・具体化した主な関係（確認用の既存契約関係を含む）を表\ref{tab:db_added_relations}に示す。
 全ての外部キーと補助テーブルの接続先は以降の表で定義する。
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth, height=0.80\textheight, keepaspectratio]{figures/07/er_diagram.pdf}
+
+    \vspace{4pt}
+    \begingroup
+    \footnotesize
+    \begin{tabularx}{\linewidth}{@{}l@{}X@{}}
+        注： & \texttt{notifications.job\_id}（FK4）の参照先（\texttt{notification\_jobs.id}）は図\ref{fig:er_auxiliary}に示す。
+    \end{tabularx}
+    \endgroup
+    \caption{業務14テーブルのER図（内部設計での追加・変更反映後）}
+    \label{fig:er_business}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth, height=0.80\textheight, keepaspectratio]{figures/07/er_auxiliary.pdf}
+
+    \vspace{4pt}
+    \begingroup
+    \footnotesize
+    \begin{tabularx}{\linewidth}{@{}l@{}X@{}}
+        注： & 業務テーブルは参照先のPKおよび \texttt{notifications.job\_id} のみ抜粋し、詳細は図\ref{fig:er_business}を参照。\\
+             & \texttt{payment\_events} は \texttt{application\_key} による論理参照（FKなし）。\\
+             & \texttt{rate\_limits} はFKなしの独立テーブルである。
+    \end{tabularx}
+    \endgroup
+    \caption{補助6テーブルと関連テーブルのER図}
+    \label{fig:er_auxiliary}
+\end{figure}
 
 \begin{table}[H]
     \centering
@@ -12,14 +46,27 @@
         \hline
         \rowcolor{tableblue}
         \multicolumn{1}{|c|}{追加の関係} & \multicolumn{1}{c|}{用途} \\ \hline
-        \texttt{users} $\rightarrow$ \texttt{password\_reset\_requests} & 1:N 再設定要求の消費と失効 \\ \hline
-        \texttt{users} $\rightarrow$ \texttt{notification\_jobs} $\rightarrow$ \texttt{notifications} & 送信待ちと結果履歴 \\ \hline
-        \texttt{users}/\texttt{tournaments} $\rightarrow$ \texttt{contract\_quotes} & 申込前の金額・期間・所有者の固定 \\ \hline
-        申込キー $\rightarrow$ \texttt{payment\_events} & 外部決済通知の重複除去 \\ \hline
-        \texttt{matches}/\texttt{users} $\rightarrow$ \texttt{match\_result\_logs} & 得点・承認・修正の監査履歴 \\ \hline
-        \texttt{plans} $\rightarrow$ \texttt{user\_subscriptions} & 1:N 月額契約 \\ \hline
-        \texttt{tournaments} $\rightarrow$ \texttt{tournament\_contracts} & 1:N 大会の契約明細 \\ \hline
+        \texttt{users} $\rightarrow$ \texttt{password\_reset\_requests} & 1:0..N 再設定要求の消費と失効 \\ \hline
+        \texttt{users} $\rightarrow$ \texttt{notification\_jobs} & 1:0..N 送信待ちジョブ \\ \hline
+        \texttt{notification\_jobs} $\rightarrow$ \texttt{notifications} & 1:0..1 最終送信結果（\texttt{job\_id} 参照） \\ \hline
+        \texttt{users} $\rightarrow$ \texttt{contract\_quotes} & 1:0..N 見積所有者（金額・期間の固定） \\ \hline
+        \texttt{tournaments} $\rightarrow$ \texttt{contract\_quotes} & 0..1:0..N 大会見積（月額は \texttt{NULL}） \\ \hline
+        \texttt{contract\_quotes} 等 $\rightarrow$ \texttt{payment\_events} & 論理参照（\texttt{application\_key}、FKなし）・決済通知の重複除去 \\ \hline
+        \texttt{matches} $\rightarrow$ \texttt{matches} & 0..1:0..N 次試合の自己参照（\texttt{next\_match\_id}） \\ \hline
+        \texttt{users} $\rightarrow$ \texttt{tournament\_contracts} & 1:0..N 大会契約の申込者（\texttt{applied\_by}） \\ \hline
+        \texttt{matches} $\rightarrow$ \texttt{match\_result\_logs} & 1:0..N 得点・承認・修正の監査履歴 \\ \hline
+        \texttt{users} $\rightarrow$ \texttt{match\_result\_logs} & 1:0..N 操作者の監査記録 \\ \hline
+        \texttt{plans} $\rightarrow$ \texttt{user\_subscriptions} & 1:0..N 月額契約（既存） \\ \hline
+        \texttt{tournaments} $\rightarrow$ \texttt{tournament\_contracts} & 1:0..N 大会の契約明細（既存） \\ \hline
     \end{tabularx}
+
+    \vspace{4pt}
+    \begingroup
+    \footnotesize
+    \begin{tabularx}{\linewidth}{@{}l@{}X@{}}
+        注： & \texttt{rate\_limits} はFKなしの独立テーブルのため本表から除く。
+    \end{tabularx}
+    \endgroup
 \end{table}
 
 \texttt{PK} は主キー、\texttt{FK} は外部キー、\texttt{NN} は \texttt{NOT NULL}（必須）、\texttt{UQ} は一意制約、\texttt{NULL}可は未設定可能を示す。
@@ -183,11 +230,12 @@
     content & TEXT & NN & 機密値を除いた本文概要 \\ \hline
     sent\_at & DATETIME(6) & NULL可 & \textbf{[変更]} 成功した送信時刻 \\ \hline
     status & VARCHAR(20) & NN & \texttt{sent}/\texttt{failed} \\ \hline
-    job\_id & INT & FK・NN & \textbf{[追加]} \texttt{notification\_jobs.id} \\ \hline
+    job\_id & INT & FK・NN・UQ & \textbf{[追加]} \texttt{notification\_jobs.id} \\ \hline
 }{
     \item 送信失敗時は \texttt{sent\_at} を \texttt{NULL} とする。
     \item 再設定メールの \texttt{token} とURLは \texttt{content} へ保存しない。
     \item 詳細な試行管理は \texttt{notification\_jobs} を使用する。
+    \item 1ジョブにつき最終結果（成功または再試行上限到達時の失敗）の1行のみを記録する。
 }
 
 
@@ -234,7 +282,7 @@
     max\_players & INT & NULL可 & 大会の人数上限 \\ \hline
     description & TEXT & NULL可 & 説明 \\ \hline
     is\_active & BOOLEAN & NN & 初期値：\texttt{true} \\ \hline
-    version & INT & NN & \textbf{[追加]} 価格改定で加算 \\ \hline
+    version & INT & NN & \textbf{[追加]} 初期値：\texttt{1}、価格改定で加算 \\ \hline
 }{
     \item 人数無制限は \texttt{max\_players} を \texttt{NULL} にすることで表す。他種別でも \texttt{NULL} となるため \texttt{plan\_type} を必ず併用する。
     \item 契約済みの価格はマスタ更新で変えない。
@@ -257,7 +305,7 @@
     expires\_at & DATETIME(6) & NN & \textbf{[追加]} 申込時に確認した大会終了（延長時は同期更新、排他的） \\ \hline
     status & VARCHAR(20) & NN & \textbf{[追加]} \texttt{applied}/\texttt{active}/\texttt{ended}/\texttt{canceled} \\ \hline
     applied\_by & INT & FK・NN & \textbf{[追加]} \texttt{users.id} \\ \hline
-    version & INT & NN & \textbf{[追加]} 競合検出 \\ \hline
+    version & INT & NN & \textbf{[追加]} 初期値：\texttt{1}、競合検出 \\ \hline
 }{
     \item \texttt{UQ1(application\_key, plan\_id)} を設定する。
     \item 人数別1明細と任意の配信掲載1明細を同一申込キーでまとめ、合計は明細 \texttt{price} の和とする。
@@ -286,7 +334,7 @@
     payment\_due\_at & DATETIME(6) & NULL可 & \textbf{[追加]} 申込後の支払期限（即時決済時は \texttt{NULL} 可） \\ \hline
     application\_key & CHAR(36) & NN・UQ & \textbf{[追加]} 申込要求キー \\ \hline
     cancel\_at\_period\_end & BOOLEAN & NN & \textbf{[追加]} 初期値：\texttt{false} \\ \hline
-    version & INT & NN & \textbf{[追加]} 競合検出用 \\ \hline
+    version & INT & NN & \textbf{[追加]} 初期値：\texttt{1}、競合検出用 \\ \hline
 }{
     \item \texttt{INDEX(user\_id, status, expires\_at)} を設定する。
     \item 利用中の条件は、決済済み（\texttt{payment\_status='paid'}）かつ利用中（\texttt{status='active'}）かつ
@@ -342,7 +390,7 @@
 \DBTable{contract_quotes}{契約見積（内部追加）}{
     id & CHAR(36) & PK & 見積ID \\ \hline
     user\_id & INT & FK・NN & \texttt{users.id} \\ \hline
-    tournament\_id & INT & FK・NULL可 & 大会契約時のみ \\ \hline
+    tournament\_id & INT & FK・NULL可 & \texttt{tournaments.id}、大会契約時のみ \\ \hline
     contract\_type & VARCHAR(20) & NN & \texttt{tournament}/\texttt{monthly} \\ \hline
     snapshot & JSON & NN & 明細・マスタ \texttt{version}・範囲・期間・希望定員 \\ \hline
     total\_yen & INT & NN & 円単位の合計金額 \\ \hline
@@ -352,7 +400,7 @@
 }{
     \item 期間・金額・対象はサーバ側で生成する。
     \item 人数別プランと配信掲載プランは同じ大会見積とし、月額契約は別見積とする。
-    \item 見積期限と再送要求の扱いは M-25 に従う。
+    \item 見積期限と再送要求の扱いは第\ref{sec:module_specs}章の M-25 に従う。
 }
 
 
@@ -412,7 +460,7 @@
 \subsection{共通規則}
 全テーブルに共通する規則を以下に示す。
 \begin{itemize}
-    \item 日時はUTCの \texttt{DATETIME(6)} で保存する。
+    \item 日時はUTCの \texttt{DATETIME(6)} で保存する（\texttt{users.registered\_date} 等の日付項目を除く）。
     \item 金額・得点・件数の境界はアプリケーション側で検証し、可能なものはデータベース制約も設定する。
     \item IDは外部入力を信用せず、対象と利用者の関係を照会してから操作する。
     \item 履歴を保持する必要があるデータは、原則として物理削除を行わない。
