@@ -238,6 +238,7 @@ L2関数は\texttt{HttpRequest}を必要とするM-02を除いてHTTP応答を�
 結果報告・承認は\texttt{match\_participants}と\texttt{players.user\_id}）を照合し、
 一致しない場合や権限がない場合は認可エラー（403）として閲覧・更新を拒否する
 （操作別の詳細は第\ref{sec:common_processing_operation_permissions}節・表\ref{tab:operation_permissions}を参照）。
+ただし、対象の存在を第三者に明かさない参照処理（M-11・M-26等）は対象なしエラー（404）を返す。
 また、無操作タイムアウトとしてDjangoのセッション有効期限を\texttt{SESSION\_COOKIE\_AGE = 1800}（30分）かつ
 \texttt{SESSION\_SAVE\_EVERY\_REQUEST = True}に設定し、期限切れ後は再ログインを求める。
 ただし、ライブ配信および動画の視聴画面では、ログイン済み利用者のプレイヤーが再生状態（一時停止・終了・エラーを除く）である間、
@@ -247,7 +248,10 @@ L2関数は\texttt{HttpRequest}を必要とするM-02を除いてHTTP応答を�
 
 \subsection*{外部URLの検証}
 未指定は未設定として扱う。
-指定時は\texttt{http}または\texttt{https}、接続先あり、制御文字なし、500文字以下を確認する。
+指定時は\texttt{https}を基本とし（\texttt{http}を含む許容範囲は第\ref{sec:common_processing_security}節に従う）、
+接続先あり、制御文字なし、認証情報なし、500文字以下を確認する。
+\texttt{URLValidator}による検証、許可ドメイン一覧との照合および不正URLの停止運用は
+第\ref{sec:common_processing_security}節に従い、条件を満たさない場合は入力エラー（400）とする。
 
 \subsection*{対戦表の枠数}
 2人以上について、その人数以上で最小の2の累乗を使う。

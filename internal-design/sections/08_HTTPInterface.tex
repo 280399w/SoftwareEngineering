@@ -51,13 +51,15 @@ HTML画面とJSON通信のいずれも、同一のサービス層を呼び出し
     M-13 & \texttt{POST /matches/<id>/approve/} & \texttt{version} & 結果承認／403・409 \\
     M-13 & \texttt{POST /matches/<id>/revision/} & 修正理由・\texttt{version} & 修正依頼／403・409 \\
     % M-14 & 内部呼出し \texttt{advance\_locked(ctx, match\_id, version)} & 確定対象の試合情報 & 次試合への進行結果 \\
-    M-15 & \texttt{POST /matches/<id>/state/} & 変更先状態・\texttt{version} & 状態変更／400・403・409 \\
+    M-15 & \texttt{POST /matches/<id>/state/} & 操作（変更先状態）・理由（中止・再開準備時）・version & 状態変更／400・403・409 \\ \hline
     M-16 & \texttt{POST /matches/<id>/stream/} & 配信URL・配信状態 & 配信情報更新／400・403 \\
     M-17 & \texttt{GET /players/}・\texttt{GET /players/<id>/} & 検索語・固定ID & 選手一覧・詳細 \\
     M-18 & \texttt{POST /favorites/}・\texttt{POST /favorites/<id>/remove/} & 対象固定ID & お気に入り登録・解除／403・409 \\
     M-19 & \texttt{GET /players/<id>/tracking/} & 大会ID & 選手の追跡情報 \\
     M-20 & \texttt{GET /tournaments/<id>/watch/} & 大会ID・試合ID & 観戦情報 \\
     M-21 & \texttt{GET /videos/}・\texttt{GET /videos/<id>/} & ジャンル・動画ID & 動画一覧・詳細 \\
+    M-21 & \texttt{GET/HEAD /videos/<id>/content/} & 動画ID（Rangeヘッダ任意） & 動画本体（200・206）／404 \\ \hline
+    M-21 & \texttt{GET/HEAD /videos/<id>/thumbnail/} & 動画ID & サムネイル画像／404 \\ \hline
     % M-22/M-23 & 管理コマンド \texttt{dispatch\_notifications} & 実行時刻・処理対象 & 通知送信結果・処理件数 \\
     M-24 & \texttt{GET /billing/plans/} & 契約種別・対象 & プラン一覧 \\
     M-24 & \texttt{POST /billing/plans/} & 契約種別・対象・プラン & プラン選択結果 \\
@@ -70,6 +72,7 @@ HTML画面とJSON通信のいずれも、同一のサービス層を呼び出し
 なお、以下のモジュールは公開HTTPエンドポイントを持たない内部処理またはバッチ処理として起動する。
 \begin{itemize}
     \item M-14（勝者進出）：試合結果確定時の内部呼出し \texttt{advance\_locked(ctx, match\_id, version)} により実行する。
+    \item M-21（動画実ファイル保管先／Nginx内部URL）：公開エンドポイントとして露出せず、直接要求は404とする。
     \item M-22/M-23（通知生成・送信）：定期実行の管理コマンド \texttt{dispatch\_notifications} により起動する。
 \end{itemize}
 
