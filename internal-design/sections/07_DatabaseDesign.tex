@@ -75,7 +75,7 @@
     is\_public & BOOLEAN & NN & 初期値：\texttt{false} \\ \hline
     entry\_conditions & TEXT & NN & 参加条件 \\ \hline
     rules & TEXT & NULL可 & ルール \\ \hline
-    status & VARCHAR(20) & NN & \texttt{scheduled}/\texttt{running}/\texttt{finished}/\texttt{cancelled} \\ \hline
+    status & VARCHAR(20) & NN & \texttt{scheduled}/\texttt{running}/\texttt{finished}/\texttt{canceled} \\ \hline
     stream\_url & VARCHAR(500) & NULL可 & 大会配信URL \\ \hline
     archive\_url & VARCHAR(500) & NULL可 & 外部全編アーカイブ \\ \hline
     checkin\_start\_at & DATETIME(6) & NN & \textbf{[追加]} 当日受付開始 \\ \hline
@@ -94,7 +94,7 @@
     tournament\_id & INT & FK・NN・UQ1 & \texttt{tournaments.id} \\ \hline
     player\_id & INT & FK・NN・UQ1 & \texttt{players.id} \\ \hline
     registered\_at & DATETIME(6) & NN & 登録時刻 \\ \hline
-    status & VARCHAR(20) & NN & \texttt{confirmed}/\texttt{cancelled} \\ \hline
+    status & VARCHAR(20) & NN & \texttt{confirmed}/\texttt{canceled} \\ \hline
     is\_checked\_in & BOOLEAN & NN & 初期値：\texttt{false} \\ \hline
     checked\_in\_at & DATETIME(6) & NULL可 & 受付時刻 \\ \hline
     is\_featured & BOOLEAN & NN & 初期値：\texttt{false}、注目選手 \\ \hline
@@ -179,7 +179,7 @@
     user\_id & INT & FK・NN & \texttt{users.id} \\ \hline
     tournament\_id & INT & FK・NULL可 & \texttt{tournaments.id} \\ \hline
     match\_id & INT & FK・NULL可 & \texttt{matches.id} \\ \hline
-    notice\_type & VARCHAR(50) & NN & \texttt{schedule}/\texttt{result}/\texttt{stream}/\texttt{reset} \\ \hline
+    notice\_type & VARCHAR(50) & NN & \texttt{schedule}/\texttt{result}/\texttt{stream}/\texttt{reset}/\texttt{suspended} \\ \hline
     content & TEXT & NN & 機密値を除いた本文概要 \\ \hline
     sent\_at & DATETIME(6) & NULL可 & \textbf{[変更]} 成功した送信時刻 \\ \hline
     status & VARCHAR(20) & NN & \texttt{sent}/\texttt{failed} \\ \hline
@@ -245,22 +245,29 @@
 \DBTable{tournament_contracts}{大会契約明細}{
     id & INT & PK & 自動採番 \\ \hline
     tournament\_id & INT & FK・NN & \texttt{tournaments.id} \\ \hline
-    plan\_id & INT & FK・NN & \texttt{plans.id} \\ \hline
+    plan\_id & INT & FK・NN・UQ1 & \texttt{plans.id} \\ \hline
     price & INT & NN & 契約時の明細金額 \\ \hline
-    payment\_status & VARCHAR(20) & NN & \texttt{unpaid}/\texttt{paid}/\texttt{cancelled} \\ \hline
+    payment\_status & VARCHAR(20) & NN & \texttt{unpaid}/\texttt{paid}/\texttt{canceled} \\ \hline
     payment\_method & VARCHAR(30) & NULL可 & 外部サービスの方式コード \\ \hline
     transaction\_id & VARCHAR(255) & NULL可 & 外部取引ID \\ \hline
     contracted\_at & DATETIME(6) & NN & 申込日時 \\ \hline
+    payment\_due\_at & DATETIME(6) & NULL可 & \textbf{[追加]} 申込後の支払期限（即時決済時は \texttt{NULL} 可） \\ \hline
     application\_key & CHAR(36) & NN・UQ1 & \textbf{[追加]} 同一申込の明細を関連付ける \\ \hline
     starts\_at & DATETIME(6) & NN & \textbf{[追加]} 申込完了時 \\ \hline
-    expires\_at & DATETIME(6) & NN & \textbf{[追加]} 申込時に確認した大会終了 \\ \hline
-    status & VARCHAR(20) & NN & \textbf{[追加]} \texttt{applied}/\texttt{active}/\texttt{ended}/\texttt{cancelled} \\ \hline
+    expires\_at & DATETIME(6) & NN & \textbf{[追加]} 申込時に確認した大会終了（延長時は同期更新、排他的） \\ \hline
+    status & VARCHAR(20) & NN & \textbf{[追加]} \texttt{applied}/\texttt{active}/\texttt{ended}/\texttt{canceled} \\ \hline
     applied\_by & INT & FK・NN & \textbf{[追加]} \texttt{users.id} \\ \hline
     version & INT & NN & \textbf{[追加]} 競合検出 \\ \hline
 }{
     \item \texttt{UQ1(application\_key, plan\_id)} を設定する。
     \item 人数別1明細と任意の配信掲載1明細を同一申込キーでまとめ、合計は明細 \texttt{price} の和とする。
-    \item 同一大会への有効申込は大会行ロック下で1つに限定する。
+    \item 同一大会への有効申込は大会行ロック下で1つに限定する（切替時は旧契約を \texttt{ended} に更新する）。
+    \item 有効判定は \texttt{payment\_status='paid'} かつ \texttt{status='active'} かつ
+        \texttt{starts\_at} $\leq$ 現在時刻 $<$ \texttt{expires\_at} とする
+        （詳細は第\ref{sec:module_common_validation}節参照）。
+    \item 未決済申込は \texttt{payment\_due\_at} まで見積確定時の \texttt{price} を保持し、
+        期限切れ後は \texttt{payment\_status}・\texttt{status} をともに \texttt{canceled} とする
+        （同一申込キーの明細には同じ期限を設定し、再申込時は改定後の料金マスタで新規見積を作成する）。
 }
 
 
@@ -270,20 +277,26 @@
     user\_id & INT & FK・NN & \texttt{users.id} \\ \hline
     plan\_id & INT & FK・NN & \texttt{plans.id}、\texttt{monthly} のみ \\ \hline
     price & INT & NN & 契約時の月額料金 \\ \hline
-    status & VARCHAR(20) & NN & \texttt{applied}/\texttt{active}/\texttt{cancelled}/\texttt{expired} \\ \hline
+    status & VARCHAR(20) & NN & \texttt{applied}/\texttt{active}/\texttt{canceled}/\texttt{expired} \\ \hline
     payment\_method & VARCHAR(30) & NULL可 & 支払方式 \\ \hline
     transaction\_id & VARCHAR(255) & NULL可 & 外部取引ID \\ \hline
     started\_at & DATETIME(6) & NN & 適用開始日時 \\ \hline
     expires\_at & DATETIME(6) & NN & 適用終了日時、排他的 \\ \hline
-    payment\_status & VARCHAR(20) & NN & \textbf{[追加]} \texttt{unpaid}/\texttt{paid}/\texttt{cancelled} \\ \hline
+    payment\_status & VARCHAR(20) & NN & \textbf{[追加]} \texttt{unpaid}/\texttt{paid}/\texttt{canceled} \\ \hline
+    payment\_due\_at & DATETIME(6) & NULL可 & \textbf{[追加]} 申込後の支払期限（即時決済時は \texttt{NULL} 可） \\ \hline
     application\_key & CHAR(36) & NN・UQ & \textbf{[追加]} 申込要求キー \\ \hline
     cancel\_at\_period\_end & BOOLEAN & NN & \textbf{[追加]} 初期値：\texttt{false} \\ \hline
     version & INT & NN & \textbf{[追加]} 競合検出用 \\ \hline
 }{
     \item \texttt{INDEX(user\_id, status, expires\_at)} を設定する。
-    \item 利用中の条件は、決済済みかつ \texttt{started\_at} $\leq$ 現在時刻 $<$ \texttt{expires\_at} とする。
+    \item 利用中の条件は、決済済み（\texttt{payment\_status='paid'}）かつ利用中（\texttt{status='active'}）かつ
+        \texttt{started\_at} $\leq$ 現在時刻 $<$ \texttt{expires\_at} とする
+        （\texttt{cancel\_at\_period\_end=true} でも期間内は適用する）。
     \item 初版は自動更新なしの1か月単位とする設計案である。
     \item 解約時も支払済み期間の終了までは適用する。
+    \item 未決済申込は \texttt{payment\_due\_at} まで見積確定時の \texttt{price} を保持し、
+        期限切れ後は \texttt{payment\_status}・\texttt{status} をともに \texttt{canceled} とする
+        （再申込時は改定後の料金マスタで新規見積を作成する）。
 }
 
 
@@ -300,6 +313,8 @@
     \item 標準 \texttt{PasswordResetTokenGenerator} を併用する。
     \item リンクは \texttt{request\_id}、\texttt{uid}、\texttt{token} で構成し、原文 \texttt{token} は永続化しない。
     \item 新規申請だけで既存要求を無効にせず、成功更新時に他の要求を失効させる。
+    \item 本テーブルは短命な状態管理用とし、有効期限後24時間以内に定期処理で行ごと削除する
+        （送信履歴は \texttt{notifications} で保持する）。
 }
 
 
@@ -329,7 +344,7 @@
     user\_id & INT & FK・NN & \texttt{users.id} \\ \hline
     tournament\_id & INT & FK・NULL可 & 大会契約時のみ \\ \hline
     contract\_type & VARCHAR(20) & NN & \texttt{tournament}/\texttt{monthly} \\ \hline
-    snapshot & JSON & NN & 明細・マスタ \texttt{version}・範囲・期間 \\ \hline
+    snapshot & JSON & NN & 明細・マスタ \texttt{version}・範囲・期間・希望定員 \\ \hline
     total\_yen & INT & NN & 円単位の合計金額 \\ \hline
     expires\_at & DATETIME(6) & NN & 作成から15分後 \\ \hline
     consumed\_at & DATETIME(6) & NULL可 & 申込での使用時刻 \\ \hline
@@ -350,11 +365,12 @@
     transaction\_id & VARCHAR(255) & NN & 外部取引ID \\ \hline
     amount\_yen & INT & NN & 確定金額（円） \\ \hline
     currency & CHAR(3) & NN & 通貨コード（ISO 4217、例：JPY） \\ \hline
-    event\_type & VARCHAR(30) & NN & \texttt{paid}/\texttt{failed}/\texttt{cancelled} \\ \hline
+    event\_type & VARCHAR(30) & NN & \texttt{paid}/\texttt{failed}/\texttt{canceled} \\ \hline
     processed\_at & DATETIME(6) & NULL可 & 処理成功時刻 \\ \hline
     received\_at & DATETIME(6) & NN & 受信時刻 \\ \hline
 }{
     \item \texttt{UQ1(provider, event\_id)} を設定する。
+    \item 照合処理用に \texttt{INDEX(application\_key)} を設定する。
     \item 署名検証後にイベントを記録し、金額・通貨・対象を照合する。
     \item 通貨コードにはISO 4217に準拠した3文字のコードを保存する。初期設計ではJPYのみを使用する。
     \item カード番号、セキュリティコード、認証秘密情報は保存しない。
@@ -382,14 +398,14 @@
     key\_hash & CHAR(64) & PK & 用途・アカウント・接続元のHMACキー \\ \hline
     request\_count & INT & NN & 時間枠内の要求回数、初期値：\texttt{0} \\ \hline
     window\_started\_at & DATETIME(6) & NN & 最初の要求時刻 \\ \hline
-    blocked\_until & DATETIME(6) & NULL可 & ログイン停止期限 \\ \hline
+    blocked\_until & DATETIME(6) & NULL可 & 停止期限（ログイン連続失敗等） \\ \hline
     updated\_at & DATETIME(6) & NN & 最終更新時刻 \\ \hline
 }{
     \item \texttt{atomic} 内で行を \texttt{get}/\texttt{create} し、
         既存行は \texttt{select\_for\_update} でロックする（初回作成時の一意制約競合は再読込する）。
-    \item 固定時間枠を過ぎた場合はカウントを初期化する。
-    \item \texttt{login} は失敗時のみ加算し、5回目で15分停止する。
-    \item \texttt{reset} は形式が正常な要求を全て加算し、3回/60分までとする。
+    \item 時間枠を経過し、かつ \texttt{blocked\_until} が未設定または経過済みの場合はカウントを初期化する。
+    \item 各用途の初期上限値（ログイン・再設定申請のIP制限、パスワード更新、決済申込、視聴生存確認を含む）
+        および定期削除は第\ref{sec:module_common_validation}節に従う。
     \item 生のメールアドレスとIPアドレスは保存しない。
 }
 
