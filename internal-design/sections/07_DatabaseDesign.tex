@@ -385,7 +385,8 @@
     blocked\_until & DATETIME(6) & NULL可 & ログイン停止期限 \\ \hline
     updated\_at & DATETIME(6) & NN & 最終更新時刻 \\ \hline
 }{
-    \item \texttt{atomic} 内で行を \texttt{get}/\texttt{create} し、既存行は \texttt{select\_for\_update} でロックする（初回作成時の一意制約競合は再読込する）。
+    \item \texttt{atomic} 内で行を \texttt{get}/\texttt{create} し、
+        既存行は \texttt{select\_for\_update} でロックする（初回作成時の一意制約競合は再読込する）。
     \item 固定時間枠を過ぎた場合はカウントを初期化する。
     \item \texttt{login} は失敗時のみ加算し、5回目で15分停止する。
     \item \texttt{reset} は形式が正常な要求を全て加算し、3回/60分までとする。
