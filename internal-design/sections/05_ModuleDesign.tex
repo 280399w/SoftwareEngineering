@@ -1,4 +1,4 @@
-\section{モジュール構成}
+\section{モジュール構成}\label{sec:module}
 \texttt{accounts}、\texttt{tournaments}、\texttt{entries}、\texttt{matches}、\texttt{spectators}、
 \texttt{videos}、\texttt{notifications}、\texttt{billing}をDjangoアプリとして配置する。
 共通の\texttt{permissions}、\texttt{errors}、\texttt{clock}、\texttt{audit}を\texttt{core}へ置く。
@@ -155,7 +155,7 @@ L2関数は\texttt{HttpRequest}を必要とするM-02を除いてHTTP応答を�
 ただし、申込を保存した後の外部決済の通信失敗は、申込自体が消えたことを意味しない。
 再送前に申込状態を確認し、二重申込や二重決済を防ぐ。
 
-\subsection{共通して使う検証と計算}
+\subsection{共通して使う検証と計算}\label{sec:module_common_validation}
 複数の機能から同じ規則を利用できるよう、検証と計算を共通処理へまとめる。
 以下は、入力値だけで結果を確かめられる試験条件である。
 
@@ -189,7 +189,7 @@ L2関数は\texttt{HttpRequest}を必要とするM-02を除いてHTTP応答を�
 同時リクエストによる上限すり抜けを防ぐ。
 停止期限（\texttt{blocked\_until}）内または時間窓内の上限超過時は
 \texttt{429 Too Many Requests}と再試行までの秒数（\texttt{Retry-After}ヘッダ）を返して処理を遮断し、
-ログインおよび再設定申請ではアカウント有無を推測させない共通文面を表示する。
+ログインおよび再設定申請ではアカウントの有無や状態を推測させない共通文面を表示する。
 時間窓を経過し、かつ\texttt{blocked\_until}が未設定または経過済みのレコードは判定対象外として
 次回要求時に初期化するとともに、定期的な管理コマンドで削除する。
 
@@ -207,7 +207,7 @@ L2関数は\texttt{HttpRequest}を必要とするM-02を除いてHTTP応答を�
 ドメインの実在確認（DNS/SMTP照会）は行わない。
 
 空欄や形式不正（例：「\texttt{abc}」）は入力エラー（400）、登録済みの重複は競合エラー（409）と出力を分ける
-（ログイン・再設定時はアカウント有無を推測させない共通文面とする）。
+（ログイン・再設定時はアカウントの有無や状態を推測させない共通文面とする）。
 
 本システムでは大文字を含む入力も受け付け、誤登録・二重登録・誤ログインを防ぐため全体を小文字に変換して保存・照合する
 （例：「\texttt{ SOra@EXAMPLE.COM }」は「\texttt{sora@example.com}」）。
@@ -237,7 +237,7 @@ L2関数は\texttt{HttpRequest}を必要とするM-02を除いてHTTP応答を�
 本人受付は\texttt{entries.player\_id}経由の\texttt{players.user\_id}、
 結果報告・承認は\texttt{match\_participants}と\texttt{players.user\_id}）を照合し、
 一致しない場合や権限がない場合は認可エラー（403）として閲覧・更新を拒否する
-（操作別の詳細は10.3.1節・表\ref{tab:operation_permissions}を参照）。
+（操作別の詳細は第\ref{sec:common_processing_operation_permissions}節・表\ref{tab:operation_permissions}を参照）。
 また、無操作タイムアウトとしてDjangoのセッション有効期限を\texttt{SESSION\_COOKIE\_AGE = 1800}（30分）かつ
 \texttt{SESSION\_SAVE\_EVERY\_REQUEST = True}に設定し、期限切れ後は再ログインを求める。
 ただし、ライブ配信および動画の視聴画面では、ログイン済み利用者のプレイヤーが再生状態（一時停止・終了・エラーを除く）である間、
