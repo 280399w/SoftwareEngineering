@@ -1,7 +1,7 @@
 \section{HTTPインタフェース}\label{sec:http_interface}
 
 \subsection{基本方針}
-初期実装では、Djangoのサーバーサイド描画を基本とする。
+初期実装では、Djangoのサーバサイド描画を基本とする。
 GETリクエストは画面表示およびデータ参照に使用し、データの変更を伴う処理にはPOSTリクエストを使用する。
 POSTリクエストにはDjangoのCSRF保護を適用する。
 
@@ -34,6 +34,7 @@ HTML画面とJSON通信のいずれも、同一のサービス層を呼び出し
     M-01 & \texttt{POST /accounts/register/} & 登録情報 & 登録完了／400・409 \\
     M-02 & \texttt{POST /accounts/login/} & メールアドレス・パスワード & セッション開始／401・429 \\
     M-02 & \texttt{POST /accounts/logout/} & CSRFトークン & ログアウト後、S-01へ遷移 \\
+    M-03 & \texttt{GET /accounts/home/} & 利用モード（任意） & ホーム画面／400・401 \\
     M-03 & \texttt{POST /accounts/profile/} & 公開プロフィール情報 & プロフィール更新／400・403 \\
     M-04 & \texttt{POST /accounts/password-reset/} & メールアドレス & 受付結果を表示／400・429 \\
     M-05 & \texttt{GET /accounts/reset/<request\_id>/} & 再設定トークン & 再設定画面／400・410 \\
@@ -42,30 +43,34 @@ HTML画面とJSON通信のいずれも、同一のサービス層を呼び出し
     M-06 & \texttt{POST /tournaments/<id>/edit/} & 大会情報・\texttt{version} & 更新／400・403・409 \\
     M-07 & \texttt{GET /tournaments/} & 検索条件・\texttt{page} & 大会一覧／200 \\
     M-08 & \texttt{GET /tournaments/<id>/} & 大会ID & 大会概要・進行状況／404 \\
-    M-09 & \texttt{POST /tournaments/<id>/entries/} & 参加者情報（本人情報は認証済みユーザーから取得） & 参加登録／409 \\
-    M-10 & \texttt{POST /entries/<id>/check-in/} & 本人情報・\texttt{version} & 受付状態更新／403・409 \\
-    M-10 & \texttt{POST /entries/<id>/correct-check-in/} & 状態・理由・\texttt{version} & 受付修正履歴／403・409 \\
+    M-09 & \texttt{POST /tournaments/<id>/entries/} & 参加者情報（本人情報は認証済みユーザーから取得） & 参加登録／400・409 \\
+    M-10 & \texttt{POST /entries/<id>/check-in/} & 本人情報 & 受付状態更新／403・409 \\
+    M-10 & \texttt{POST /entries/<id>/correct-check-in/} & 状態・理由・\texttt{version} & 受付修正履歴／400・403・409 \\
     M-11 & \texttt{GET /accounts/tournaments/} & 認証済みユーザー & 本人の大会・試合一覧 \\
-    M-12 & \texttt{POST /tournaments/<id>/bracket/} & プレビュー結果・確定要求 & 組合せプレビュー／確定結果 \\
+    M-12 & \texttt{POST /tournaments/<id>/bracket/} & プレビュー結果・確定要求 & 組み合わせプレビュー／確定結果 \\
     M-13 & \texttt{POST /matches/<id>/result/} & 得点・\texttt{version} & 結果報告／400・403・409 \\
     M-13 & \texttt{POST /matches/<id>/approve/} & \texttt{version} & 結果承認／403・409 \\
     M-13 & \texttt{POST /matches/<id>/revision/} & 修正理由・\texttt{version} & 修正依頼／403・409 \\
+    M-13 & \texttt{POST /matches/<id>/correct/} & 得点・理由・確定有無・\texttt{version} & 主催者訂正／400・403・409 \\
     % M-14 & 内部呼出し \texttt{advance\_locked(ctx, match\_id, version)} & 確定対象の試合情報 & 次試合への進行結果 \\
-    M-15 & \texttt{POST /matches/<id>/state/} & 操作（変更先状態）・理由（中止・再開準備時）・version & 状態変更／400・403・409 \\ \hline
-    M-16 & \texttt{POST /matches/<id>/stream/} & 配信URL・配信状態 & 配信情報更新／400・403 \\
+    M-15 & \texttt{POST /matches/<id>/state/} & 操作（変更先状態）・理由（中止・再開準備時）・\texttt{version} & 状態変更／400・403・409 \\
+    M-16 & \texttt{POST /matches/<id>/stream/} & 配信URL・配信状態・\texttt{version} & 配信情報更新／400・403・409 \\
     M-17 & \texttt{GET /players/}・\texttt{GET /players/<id>/} & 検索語・固定ID & 選手一覧・詳細 \\
-    M-18 & \texttt{POST /favorites/}・\texttt{POST /favorites/<id>/remove/} & 対象固定ID & お気に入り登録・解除／403・409 \\
+    M-17 & \texttt{GET /players/head-to-head/} & 2人の選手ID & 対戦履歴／400・404 \\
+    M-18 & \texttt{POST /favorites/}・\texttt{POST /favorites/<id>/remove/} & 対象固定ID & お気に入り登録・解除／401・403・404 \\
     M-19 & \texttt{GET /players/<id>/tracking/} & 大会ID & 選手の追跡情報 \\
     M-20 & \texttt{GET /tournaments/<id>/watch/} & 大会ID・試合ID & 観戦情報 \\
     M-21 & \texttt{GET /videos/}・\texttt{GET /videos/<id>/} & ジャンル・動画ID & 動画一覧・詳細 \\
-    M-21 & \texttt{GET/HEAD /videos/<id>/content/} & 動画ID（Rangeヘッダ任意） & 動画本体（200・206）／404 \\ \hline
-    M-21 & \texttt{GET/HEAD /videos/<id>/thumbnail/} & 動画ID & サムネイル画像／404 \\ \hline
+    M-21 & \texttt{GET/HEAD /videos/<id>/content/} & 動画ID（Rangeヘッダ任意） & 動画本体（200・206）／404 \\
+    M-21 & \texttt{GET/HEAD /videos/<id>/thumbnail/} & 動画ID & サムネイル画像／404 \\
     % M-22/M-23 & 管理コマンド \texttt{dispatch\_notifications} & 実行時刻・処理対象 & 通知送信結果・処理件数 \\
     M-24 & \texttt{GET /billing/plans/} & 契約種別・対象 & プラン一覧 \\
     M-24 & \texttt{POST /billing/plans/} & 契約種別・対象・プラン & プラン選択結果 \\
     M-25 & \texttt{POST /billing/quotes/}・\texttt{POST /billing/apply/} & 選択情報・見積ID・要求キー & 見積結果・申込受付結果 \\
+    M-25 & \texttt{POST /billing/payments/} & 申込キー & 外部決済開始（URL・取引ID）／503 \\
     M-26 & \texttt{GET /billing/contracts/} & 認証済みユーザー・対象大会 & 本人の契約一覧 \\
     決済連携 & \texttt{POST /billing/webhooks/<provider>/} & 署名付き決済イベント & イベント受付・処理結果 \\
+    視聴生存確認 & \texttt{POST /watch/heartbeat/} & CSRFトークン・再生状態 & セッション延長／401・429 \\
 \end{longtable}
 \normalsize
 
@@ -77,7 +82,7 @@ HTML画面とJSON通信のいずれも、同一のサービス層を呼び出し
 \end{itemize}
 
 \subsection{入力検証・認可}
-すべての更新系エンドポイントでは、サーバー側で入力値の形式、必須項目、文字数、値域および相互依存関係を検証する。
+すべての更新系エンドポイントでは、サーバ側で入力値の形式、必須項目、文字数、値域および相互依存関係を検証する。
 画面側の入力制御だけを検証手段としてはならない。
 また、対象IDを受け取る処理では、ログイン状態の確認に加えて、対象データに対する操作権限を毎回確認する。
 ユーザーIDや本人情報は、原則としてリクエスト本文の値を信用せず、認証済みセッションから取得する。

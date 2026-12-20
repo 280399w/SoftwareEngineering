@@ -20,16 +20,16 @@
     \endfoot
     \bottomrule
     \endlastfoot
-    大会 & \texttt{scheduled} $\rightarrow$ \texttt{running} $\rightarrow$ \texttt{finished} & 主催者が大会を開始する。すべての確定対象試合が終了した後、大会を終了できる。任意の段階で、理由を記録して\texttt{canceled}へ変更できる。公開状態は大会進行状態とは別に管理する。 \\
+    大会 & \texttt{scheduled} $\rightarrow$ \texttt{running} $\rightarrow$ \texttt{finished} & 主催者が大会を開始する。すべての確定対象試合が終了した後、大会を終了できる。ただし、シングルエリミネーションでは中止試合が残存している間の自動終了を禁止し、総当たりでは全試合が終了または中止になった時点で終了できる。任意の段階で、理由を記録して\texttt{canceled}へ変更できる。公開状態は大会進行状態とは別に管理する。 \\
     試合 & \texttt{pending} $\rightarrow$ \texttt{running} & 対戦する2人（または組）と前提試合が確定し、主催者が試合を開始する。 \\
     試合 & \texttt{running} $\rightarrow$ \texttt{approval\_pending} & 権限を持つ利用者が有効な試合結果を報告する。 \\
     試合 & \texttt{approval\_pending} $\rightarrow$ \texttt{finished} & 相手選手による承認、または主催者による理由付き確定が行われる。 \\
     試合 & \texttt{approval\_pending} $\rightarrow$ \texttt{revision\_requested} & 相手選手が理由を付けて修正を依頼する。 \\
     試合 & \texttt{revision\_requested} $\rightarrow$ \texttt{approval\_pending} & 主催者が結果を修正し、再確認を依頼する。 \\
     試合 & \texttt{revision\_requested} $\rightarrow$ \texttt{finished} & 主催者が理由を記録したうえで、修正依頼に対する判断を確定する。 \\
-    試合 & \texttt{pending} $\rightarrow$ \texttt{bye} & 不戦勝対象として組合せが確定した場合に設定する。次ラウンドへの反映は組合せ確定処理で行う。 \\
+    試合 & \texttt{pending} $\rightarrow$ \texttt{bye} & 不戦勝対象として組み合わせが確定した場合に設定する。次ラウンドへの反映は組み合わせ確定処理で行う。 \\
     試合 & 未終了状態 $\rightarrow$ \texttt{canceled} & 主催者が理由（1〜1,000文字）を記録して試合を中止する（未終了状態は \texttt{pending}/\allowbreak\texttt{running}/\allowbreak\texttt{approval\_pending}/\allowbreak\texttt{revision\_requested}）。勝者進出や不戦勝への自動変換は行わず、未確定得点・承認を初期化する。 \\ \hline
-    試合 & \texttt{canceled} $\rightarrow$ \texttt{pending} & 主催者が理由（1〜1,000文字）を記録して「再開準備」を行う。シングルエリミネーションは次試合が未開始の場合のみ許可し、得点・承認を初期化する。終了（\texttt{finished}）や不戦勝（\texttt{bye}）からの巻戻しには使用しない。 \\ \hline
+    試合 & \texttt{canceled} $\rightarrow$ \texttt{pending} & 主催者が理由（1〜1,000文字）を記録して「再開準備」を行う。シングルエリミネーションは次試合が未開始の場合のみ許可し、得点・承認を初期化する。終了（\texttt{finished}）や不戦勝（\texttt{bye}）からの巻き戻しには使用しない。 \\ \hline
     配信 & \texttt{offline} $\rightarrow$ \texttt{live} $\rightarrow$ \texttt{ended} & 主催者が配信状態を変更する。通知イベントは原則として\texttt{live}への遷移時に発行する。 \\
 \end{longtable}
 \normalsize
@@ -72,10 +72,10 @@ versionが要求値と異なる場合も同様に更新せず、クライアン�
 一方、下流試合がすでに開始されている場合は、自動的な巻き戻しを行わない。
 主催者が影響範囲を確認し、必要な対応を判断する。
 
-下流試合がすでに開始されており自動的な巻戻しを行わない場合（\texttt{advance\_locked} が競合エラー（409）で終了する場合）、システムは主催者の判断材料および対処操作として以下を提供する。
+下流試合がすでに開始されており自動的な巻き戻しを行わない場合（\texttt{advance\_locked} が競合エラー（409）で終了する場合）、システムは主催者の判断材料および対処操作として以下を提供する。
 \begin{itemize}
     \item 影響範囲と履歴の確認：対象試合・下流試合の現在状態および対戦者情報と、\texttt{match\_result\_logs} に記録された変更前後・理由・操作者・操作日時を一覧で確認する。
-    \item 下流試合の調整（M-15）：未終了の下流試合を理由付きで中止（\texttt{canceled}）する。さらにその下流試合が未開始であれば、理由付きの再開準備で未開始（\texttt{pending}）へ戻して再試合を行える（勝者進出・不戦勝への自動変換は行わない）。
+    \item 下流試合の調整（M-15）：未終了の下流試合を理由付きで中止（\texttt{canceled}）する。さらにその次の試合が未開始であれば、中止した試合を理由付きの再開準備で未開始（\texttt{pending}）へ戻して再試合を行える（勝者進出・不戦勝への自動変換は行わない）。
     \item 大会全体の中止：個別の試合調整で整合を保てない場合は、理由付きで大会状態を中止（\texttt{canceled}）へ変更する。
     \item 運用判断の範囲：進行・終了済みの下流試合を自動で組み替える機能は初版に設けず、上記の確認・中止・再開準備・大会中止の範囲で主催者が対応を判断する。
 \end{itemize}
