@@ -270,6 +270,8 @@
     \item \texttt{INDEX(is\_published, genre, published\_at, id)} を設定する。
     \item 公開ファイルの配信場所と容量上限は導入時に確定する。
     \item 動画タイトルと再生時間は公開前に管理者が確認する。
+    \item \texttt{video\_url} および \texttt{thumbnail\_url} は非公開ストレージの UUID 保存キーを保持し、
+        公開画面へ固定 URL として直接露出しない。
 }
 
 
@@ -430,7 +432,7 @@
     id & INT & PK & 自動採番 \\ \hline
     match\_id & INT & FK・NN & \texttt{matches.id} \\ \hline
     operated\_by & INT & FK・NN & \texttt{users.id} \\ \hline
-    action & VARCHAR(30) & NN & \texttt{report}/\texttt{approve}/\texttt{reject}/\texttt{correct} \\ \hline
+    action & VARCHAR(30) & NN & \texttt{report}/\texttt{approve}/\texttt{reject}/\texttt{correct}/\texttt{cancel}/\texttt{reopen} \\ \hline
     before\_data & JSON & NN & 変更前の得点・勝敗・状態 \\ \hline
     after\_data & JSON & NN & 変更後の得点・勝敗・状態 \\ \hline
     reason & TEXT & NULL可 & 修正・依頼時の理由 \\ \hline
