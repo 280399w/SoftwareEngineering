@@ -1,0 +1,14 @@
+# 環境変数（秘密情報）
+.env
+
+# Python / Django
+__pycache__/
+*.py[cod]
+.venv/
+*.sqlite3
+staticfiles/
+media/
+
+# エディタ・OS
+.idea/
+.DS_Store
